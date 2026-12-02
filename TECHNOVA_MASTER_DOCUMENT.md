@@ -931,14 +931,14 @@ Pull request: to be linked after creation. Status: open draft; not merged or dep
 ### Implementation
 
 - Adds `js/gemini-ai.js` for the independent chat UI and browser-local conversation history.
-- Adds `functions/api/gemini.js` as a same-origin Cloudflare Pages Function. It reads the encrypted `GEMINI_API_KEY` binding server-side and calls Google's Gemini Developer API using the `gemini-2.5-flash-lite` model.
+- Adds `functions/api/gemini.js` as a same-origin Cloudflare Pages Function. It reads the encrypted `GEMINI_API_KEY` binding server-side and calls Google's Gemini Developer API using the `gemini-3.8-flash` model.
 - Limits request history to 12 messages, individual messages to 4,000 characters and total request text to 16,000 characters. Rejects malformed and cross-origin requests and does not cache responses.
 - Adds `docs/gemini-ai-setup.md` with secret setup, free-tier caveats and a manual test checklist.
 - Does not use Supabase, alter existing AI logic, change database schema, or store the API key in browser code or Git.
 
 ### Free-tier and privacy caveats
 
-- Google's published pricing currently lists free input/output access for `gemini-2.5-flash-lite` on the Gemini API Free Tier. Model availability and quotas can change; no paid model fallback is configured.
+- Google's published pricing currently lists free input/output access for `gemini-3.8-flash` on the Gemini API Free Tier. Model availability and quotas can change; no paid model fallback is configured.
 - Google's Free Tier may use submitted content to improve its products. The Gemini page warns visitors not to send sensitive information.
 - The endpoint has request validation and size limits, but no durable per-user rate limiter or authentication. Review edge abuse protection before broad public use.
 
