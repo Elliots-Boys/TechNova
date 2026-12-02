@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const chat=$('aiChat'), form=$('aiForm'), input=$('aiInput'), status=$('aiStatus'), send=$('aiSend'), stop=$('aiStop');
   const nonStreamTest=$('aiNonStreamTest');
-  let chats=load(), active=chats[0]?.id||null, busy=false, docs=[], imageAttachment=null, activeController=null, activeReader=null, stopRequested=false, projects=loadProjects(), activeProject=localStorage.getItem(ACTIVE_PROJECT_KEY)||'general', dataset=null, chartSvg=null, aiAccount=null, aiMemories=[];
+  let chats=load(), active=chats[0]?.id||null, busy=false, docs=[], imageAttachment=null, activeController=null, activeReader=null, stopRequested=false, projects=loadProjects(), activeProject=localStorage.getItem(ACTIVE_PROJECT_KEY)||'general', dataset=null, chartSvg=null, aiAccount=null, aiMemories=[], memoryAuthSubscription=null;
 
   function load(){
     try{
@@ -42,7 +42,7 @@
     const lines=['Signed-in TechNova account context (use only when relevant; do not assume anything beyond these details):'];
     if(aiAccount.name)lines.push('Account name: '+aiAccount.name);
     if(aiAccount.createdAt)lines.push('TechNova account created: '+aiAccount.createdAt);
-    if(aiMemories.length)lines.push('User-approved saved memories (up to 3,000 characters):\n'+aiMemories.map((item,index)=>(index+1)+'. '+item).join('\n').slice(0,3000));
+    if(aiMemories.length)lines.push('User-approved saved memories (up to 1,500 characters):\n'+aiMemories.map((item,index)=>(index+1)+'. '+item).join('\n').slice(0,1500));
     return lines.length>1?'\n\n'+lines.join('\n'):'';
   }
   async function initAccountMemory(){
@@ -52,6 +52,13 @@
         window.supabaseClient=window.supabase.createClient(window.TECHNOVA_SUPABASE_URL,window.TECHNOVA_SUPABASE_PUBLISHABLE_KEY);
       }
       if(!window.supabaseClient){statusEl.textContent='Account details are unavailable right now. Chat still works normally.';renderMemories();return}
+      if(!memoryAuthSubscription){
+        const authListener=window.supabaseClient.auth.onAuthStateChange((event)=>{
+          if(event==='SIGNED_OUT'){aiAccount=null;aiMemories=[];statusEl.textContent='Signed out. Chat still works; sign in to use account-linked memory.';renderMemories()}
+          else if(event==='SIGNED_IN'){setTimeout(()=>initAccountMemory(),0)}
+        });
+        memoryAuthSubscription=authListener?.data?.subscription||null;
+      }
       const {data,error}=await window.supabaseClient.auth.getUser();if(error)throw error;
       const user=data?.user;if(!user){statusEl.textContent='Sign in to use account-linked memory. Chat still works without signing in.';renderMemories();return}
       let profile=null;
