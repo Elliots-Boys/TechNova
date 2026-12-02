@@ -1146,3 +1146,9 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 ### Chat timeout phase diagnostics
 - The normal chat timeout message now identifies whether the browser was still waiting for the API response to start or had already received response headers and was waiting for streamed AI content.
 - This distinguishes a delayed Workers AI invocation from a stalled response stream during Preview testing. It does not send conversation contents to logs or add external telemetry.
+
+### Workers AI stream format compatibility follow-up
+- Preview request inspection confirmed that `/api/technova-ai` returned HTTP 200 with `content-type: text/event-stream`; the browser was therefore waiting after the stream response had been opened.
+- The frontend stream reader now accepts both the legacy Workers AI `response` text field and chat-completion chunks in `choices[0].delta.content` (or a final `choices[0].message.content` field).
+- This addresses a confirmed client-side format compatibility gap. The reported 0 B / Pending state does not establish that any SSE chunks were received, so the underlying no-first-chunk behaviour still requires a fresh Preview test after this change.
+- No Production deployment, merge, Supabase change, billing change or account credential change was made.
