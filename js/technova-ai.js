@@ -210,11 +210,12 @@
     if(context&&messages.length)messages[messages.length-1].content+=context;
     const controller=new AbortController();activeController=controller;let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},120000);
     const bubble=document.createElement('div');bubble.className='ai-msg assistant';const wrap=document.createElement('div');wrap.className='ai-message-wrap assistant';wrap.append(bubble);chat.append(wrap);
-    let reply='';
+    let reply='',timeoutPhase='waiting for the AI service to start its response';
     try{
       const response=await fetch('/api/technova-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,stream:true}),signal:controller.signal});
       if(!response.ok){const error=await response.json().catch(()=>({}));throw Error(error.error||'The AI service could not complete that request.')}
       if(!response.body)throw Error('Streaming is not available in this browser.');
+      timeoutPhase='receiving the AI response stream';
       reply=await readStream(response,text=>{reply=text;renderMarkdown(bubble,text);chat.scrollTop=chat.scrollHeight});
       if(stopRequested){if(reply.trim()){c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderChat()}status.textContent='Response stopped.';return}
       if(!reply.trim())throw Error('The AI returned an empty response.');
@@ -225,8 +226,8 @@
         status.textContent='Response stopped.';
       }else if(timedOut){
         if(wrap.isConnected)wrap.remove();
-        add('assistant','The AI request timed out after 2 minutes. This was an automatic timeout, not a stop action. Please try again with a shorter prompt or a new conversation.');
-        status.textContent='The AI request timed out after 2 minutes.';
+        add('assistant','The AI request timed out after 2 minutes while '+timeoutPhase+'. This was an automatic timeout, not a stop action.');
+        status.textContent='The AI request timed out while '+timeoutPhase+'.';
       }else if(error.name==='AbortError'){
         if(wrap.isConnected)wrap.remove();
         add('assistant','The connection to the AI service was interrupted. Please try again.');
