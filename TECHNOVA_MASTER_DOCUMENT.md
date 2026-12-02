@@ -1032,3 +1032,32 @@ Static source review is performed before the PR is opened. Full browser QA remai
 ### Pull request
 
 [PR #60 — Improve TechNova AI chat experience and conversation management](https://github.com/Elliots-Boys/TechNova/pull/60). Status: open draft; not merged or deployed.
+
+
+## 36. TechNova AI voice, memory and custom instructions (PR3)
+
+PR3 is developed on branch `feature/technova-ai-voice-memory-pr3`, based on `main`. The scope is limited to the dedicated generative TechNova AI page and its existing Workers AI endpoint.
+
+Features:
+- Browser voice input using the Web Speech API where supported. Dictated text is placed in the compose box for the user to review before sending.
+- Optional spoken assistant replies using the browser's speech synthesis engine. Replies are not played automatically unless the user enables the toggle.
+- Custom instructions and user-managed memory/context fields, with explicit Save and Clear controls.
+- Personalisation is stored only in the current browser's local storage. It is sent with each AI request so the existing model can use it; it is not synced to the TechNova account or saved in server-side storage.
+- Server-side validation caps each personalisation field at 3,000 characters. Personalisation is treated as user preferences/context and cannot override system or safety requirements.
+- Existing chat history, document uploads, streaming, web search and image understanding are intended to remain unchanged.
+
+Files changed:
+- `pages/technova-ai.html`
+- `js/technova-ai.js`
+- `functions/api/technova-ai.js`
+- `docs/technova-ai-pr3-qa.md`
+- `TECHNOVA_MASTER_DOCUMENT.md`
+
+Privacy and limitations:
+- Voice recognition availability and accuracy depend on the browser, operating system and microphone permission. The browser may use its own speech service; do not assume transcription is fully offline.
+- Spoken replies use browser-installed speech voices and may vary by device. Long replies are limited before speech playback.
+- Custom instructions and memory remain in this browser until cleared; clearing site data also removes them. They are transmitted to the AI endpoint with a message, so they are not end-to-end private from the AI service.
+- No Supabase schema, settings, tables, RLS policies, Edge Functions, account sync, external paid voice provider, or Production deployment changes are included.
+- Manual microphone, speech output, persistence, privacy and regression QA remain required.
+
+Status: Draft PR to be opened after static validation and Preview verification. No merge or Production deployment is authorised.
