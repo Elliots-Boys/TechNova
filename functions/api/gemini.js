@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
     totalChars += text.length;
     contents.push({ role: item.role, parts: [{ text }] });
   }
-  if (totalChars > 16000 || contents[contents.length - 1].role !== 'user') {
+  const rolesAlternate = contents.every((item, index) => index === 0 ? item.role === 'user' : item.role !== contents[index - 1].role);\n  if (totalChars > 16000 || contents[0].role !== 'user' || contents[contents.length - 1].role !== 'user' || !rolesAlternate) {
     return Response.json({ error: 'The conversation is too large or does not end with a user message.' }, { status: 400 });
   }
 
