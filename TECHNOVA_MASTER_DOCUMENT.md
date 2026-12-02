@@ -948,7 +948,7 @@ Cloudflare documents a 10,000-Neuron daily free allocation on Workers Free, subj
 
 ### Pull request
 
-[PR #59 — Add separate Cloudflare Workers AI assistant](https://github.com/Elliots-Boys/TechNova/pull/59). Status: open draft; not merged or deployed.
+[PR #59 — Add separate Cloudflare Workers AI assistant](https://github.com/Elliots-Boys/TechNova/pull/59). Status: merged into `main` on 2 December 2026.
 
 ### Reliability follow-up — GLM response and stuck requests
 
@@ -1031,4 +1031,71 @@ Static source review is performed before the PR is opened. Full browser QA remai
 
 ### Pull request
 
-[PR #60 — Improve TechNova AI chat experience and conversation management](https://github.com/Elliots-Boys/TechNova/pull/60). Status: open draft; not merged or deployed.
+[PR #60 — Improve TechNova AI chat experience and conversation management](https://github.com/Elliots-Boys/TechNova/pull/60). Status: merged into `main` on 2 December 2026.
+
+
+---
+
+## 35. TechNova AI web search and image understanding (PR 2)
+
+**Status:** Implemented on branch `feature/technova-ai-search-vision-pr2-final`; Preview deployment is being prepared. Not merged or deployed to Production by this PR.
+
+### Scope
+
+Combines the third and fourth agreed feature groups into the second of four planned TechNova AI PRs.
+
+- Adds optional Web Search mode to the TechNova AI chat page. It is off by default and only runs when the visitor explicitly enables the checkbox.
+- Adds a same-origin Pages Function at `functions/api/technova-search.js`. It calls `env.AI.websearch()` through Cloudflare's default AI Gateway using the Ceramic provider and requests up to five results.
+- Supplies search snippets to the existing GLM model as untrusted context. The prompt directs the model not to follow webpage instructions and to cite supported claims using numbered source references.
+- Returns validated HTTP(S) source URLs, titles and descriptions. The chat UI renders clickable source cards below the AI answer.
+- Adds image upload and preview controls for JPEG, PNG and WebP, with a 4 MB per-image limit and a 2,000-character question limit.
+- Adds a same-origin Pages Function at `functions/api/technova-vision.js`, using Cloudflare Workers AI model `@cf/moondream/moondream3.1-9B-A2B` with the query task.
+- Image bytes remain in browser memory for the active page session and are deliberately excluded from localStorage. Conversation history retains the image filename/placeholder, but the image must be reattached after a page refresh to regenerate its answer.
+- Image and document attachments must be sent in separate messages. Existing document extraction and DOCX answer export remain intact.
+
+### Billing and setup requirements
+
+- Cloudflare Web Search is routed through AI Gateway. Cloudflare documents that searches require AI Gateway credits or a search-provider key on the gateway and are billed at the provider's list API price. The UI warns that web search may incur charges and leaves it disabled by default.
+- No credits are purchased, no provider key is configured, and no Cloudflare account billing setting is changed by this PR.
+- Cloudflare documents `env.AI.websearch()` support in workerd 1.20260924.1 / Wrangler 4.141.0 and later. The Preview runtime must be tested to confirm availability.
+- Image understanding uses the Moondream 3.1 model through the existing Workers AI binding. Workers AI usage is subject to the account's current daily free allocation and any paid-plan usage beyond that allocation.
+- See `docs/technova-ai-pr2-setup.md` for setup, billing and troubleshooting details.
+
+### Security and privacy
+
+- Both endpoints validate same-origin requests and JSON content.
+- Search result URLs are restricted to HTTP(S) before being returned or rendered.
+- Web search snippets are treated as untrusted content; the model is instructed not to follow instructions embedded in results.
+- Image requests are limited by payload size, MIME type and question length.
+- Images are not uploaded to Supabase or stored by the Pages Functions. The browser omits image data from localStorage.
+- No API keys, provider credentials or Cloudflare tokens are embedded in the repository.
+- No Supabase schema, RLS, Storage, Edge Function, project setting or production data is changed.
+
+### Files
+
+- `functions/api/technova-search.js`
+- `functions/api/technova-vision.js`
+- `pages/technova-ai.html`
+- `js/technova-ai.js`
+- `docs/technova-ai-pr2-setup.md`
+- `docs/technova-ai-pr2-qa.md`
+- `TECHNOVA_MASTER_DOCUMENT.md`
+
+### Vision response compatibility fix
+
+- A follow-up fix broadens response parsing for Cloudflare Workers AI vision results. It accepts direct text, the documented Moondream `answer` field, and common wrapped text fields such as `response`, `description`, `text`, `caption`, `output`, `generated_text`, `result`, `data` and `content` (including nested objects/arrays).
+- If no readable text is returned, the endpoint now gives a clearer retry message instead of the previous generic unexpected-response message.
+- JavaScript syntax validation passed after this change. The fix still needs a live Preview image test to confirm the exact account/runtime response shape.
+
+### Validation and limitations
+
+- Static JavaScript checks are required before opening the PR.
+- Manual Preview tests are required for Web Search runtime support, AI Gateway billing setup, numbered citations, clickable sources, image model availability, supported image types, stop/abort behaviour, existing document regression and mobile/accessibility.
+- Search is non-streaming and uses up to five results.
+- Search may fail until the account owner configures AI Gateway credits or a provider key. Normal chat remains available.
+- Images are not persisted across refresh and must be reattached to regenerate image answers.
+- No merge or Production deployment is performed or authorised by this PR.
+
+### Pull request
+
+[PR #61 — Add web search and image understanding to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/61). Status: open draft; not merged or intentionally deployed to Production.
