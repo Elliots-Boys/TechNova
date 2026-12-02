@@ -1081,6 +1081,12 @@ Combines the third and fourth agreed feature groups into the second of four plan
 - `docs/technova-ai-pr2-qa.md`
 - `TECHNOVA_MASTER_DOCUMENT.md`
 
+### Vision response compatibility fix
+
+- A follow-up fix broadens response parsing for Cloudflare Workers AI vision results. It accepts direct text, the documented Moondream `answer` field, and common wrapped text fields such as `response`, `description`, `text`, `caption`, `output`, `generated_text`, `result`, `data` and `content` (including nested objects/arrays).
+- If no readable text is returned, the endpoint now gives a clearer retry message instead of the previous generic unexpected-response message.
+- JavaScript syntax validation passed after this change. The fix still needs a live Preview image test to confirm the exact account/runtime response shape.
+
 ### Validation and limitations
 
 - Static JavaScript checks are required before opening the PR.
