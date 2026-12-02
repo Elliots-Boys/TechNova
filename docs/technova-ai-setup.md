@@ -20,7 +20,7 @@ Official instructions: https://developers.cloudflare.com/pages/functions/binding
 
 ## Model and free allowance
 
-The Function currently uses `@cf/zai-org/glm-4.7-flash`, listed by Cloudflare as a model available on the Workers Free plan. Workers AI currently includes 10,000 Neurons per day at no charge on the Free plan. The daily allowance resets at 00:00 UTC. If the allowance is exceeded, requests can fail until the allowance resets. Cloudflare may change model availability and pricing, so check the current model catalogue and pricing before enabling the feature for wider use.
+The Function currently uses `@cf/zai-org/glm-4.7-flash`. Reasoning is explicitly disabled for normal chat replies to avoid spending time generating hidden reasoning before the answer. The request caps output at 1,200 tokens. Workers AI currently includes 10,000 Neurons per day at no charge on the Free plan. The daily allowance resets at 00:00 UTC. If the allowance is exceeded, requests can fail until the allowance resets. Cloudflare may change model availability and pricing, so check the current model catalogue and pricing before enabling the feature for wider use.
 
 Pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
 
@@ -44,5 +44,6 @@ Pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
 6. Use **Clear saved history** and confirm the chat is cleared.
 7. Try an oversized/invalid request only in a controlled test; the Function should return a validation error.
 8. Confirm the original `/pages/ai-assistant.html` still works independently.
+9. Confirm a request that takes longer than 60 seconds displays a timeout message and re-enables the chat controls.
 
 No Supabase changes are required. Do not merge or deploy to Production until you have reviewed and approved the PR.
