@@ -197,9 +197,7 @@ The user explicitly decided:
 **Capability wording:** Deterministic tools, templates, curated knowledge-bank answers, text substitutions, local calculations and external public-data lookups are not the same thing as generative AI. Describe each feature honestly.
 
 ### 7.5 AI features introduced in earlier work
-
-PR #26 was recorded as merged by the user. Its features included:
-- Browser-local chat history.
+PR #26 was recorded as merged by the user. Its features included:- Browser-local chat history.
 - New chat and history selection.
 - Clear history.
 - Helpful/not helpful feedback.
@@ -397,10 +395,8 @@ No Supabase schema, RLS policy, settings, Edge Function, production data or depl
 
 These instructions reflect the user's explicit preferences.
 
-1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.
-2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
-3. **Separate branches and PRs.** Keep each feature isolated and reviewable.
-4. **User controls merging.** Create the PR; the user reviews and merges it.
+1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
+3. **Separate branches and PRs.** Keep each feature isolated and reviewable.4. **User controls merging.** Create the PR; the user reviews and merges it.
 5. **No production deployment without explicit permission.**
 6. **No Supabase/backend changes without separate explicit approval.**
 7. **Dashboard work is separately scoped.** The personal dashboard is first; the admin dashboard follows in its own PR after review/merge.
@@ -598,10 +594,8 @@ Scope:
 - Add a community and spaces hub linking to existing Community, Ideas, Leaderboard, Showcase, Directory, Learning, Private Cloud and Google Drive pages.
 - Add administrator quick links to existing admin pages only after the existing role check succeeds. The admin panel is deliberately excluded from ordinary widget visibility toggles so a non-admin cannot reveal it by changing Personalise settings.
 - Add Personalise toggles for the new member-facing widgets and a manual QA checklist.
-
 Files:
-- `pages/dashboard.html`
-- `js/dashboard-workspace.js`
+- `pages/dashboard.html`- `js/dashboard-workspace.js`
 - `js/dashboard.js` (dispatches the already-loaded, read-only user-scoped registration records to the calendar widget)
 - `docs/technova-dashboard-complete-workspace-pr44-qa.md`
 - `TECHNOVA_MASTER_DOCUMENT.md`
@@ -797,12 +791,10 @@ One integrated PR adds the following built-in Desktop applications and system fe
 
 1. **TechNova App Store:** curated built-in application catalogue with enable/disable controls. It does not execute arbitrary third-party extensions.
 2. **Virtual Desktops:** separate workspaces, create/rename/delete, window assignment and Ctrl+Alt+Arrow navigation.
-3. **Whiteboard Studio:** pointer/touch drawing, sticky notes, local persistence and PNG export.
-4. **Document Studio:** lightweight rich-text editor, saved documents, HTML/TXT export and print-to-PDF.
+3. **Whiteboard Studio:** pointer/touch drawing, sticky notes, local persistence and PNG export.4. **Document Studio:** lightweight rich-text editor, saved documents, HTML/TXT export and print-to-PDF.
 5. **Spreadsheet Studio:** editable grid, cell references, basic arithmetic, SUM/AVERAGE/MIN/MAX ranges, row/column expansion and CSV export.
 6. **API Studio:** browser-origin HTTP requests, JSON headers/body, response inspection and saved request collections; CORS restrictions apply.
-7. **Desktop Widgets:** local clock/calendar/task/quick-note widgets, hide/show and drag-to-reorder.
-8. **Control Centre:** appearance settings, reduced motion, local backup/restore, clear expansion data and optional cloud sync controls.
+7. **Desktop Widgets:** local clock/calendar/task/quick-note widgets, hide/show and drag-to-reorder.8. **Control Centre:** appearance settings, reduced motion, local backup/restore, clear expansion data and optional cloud sync controls.
 9. **Media Centre:** local audio/video library stored in IndexedDB and playback through browser-supported media elements.
 10. **Website Designer:** editable page sections, sandboxed preview and standalone HTML download; no hosting/deployment.
 11. **Mail Centre:** local draft manager plus optional Gmail inbox reading and plain-text sending through Google Identity Services. A Google OAuth Web Client ID is entered by the user and stored locally; access tokens remain in memory and are not synced to Supabase. No client secret is embedded. Gmail attachments are not supported.
@@ -914,3 +906,82 @@ Pull request: [#56 — Document TechNova Gmail setup in README](https://github.c
 - After merge and deployment, submit `sitemap.xml` in Google Search Console. Google may take time to crawl and index listed URLs.
 
 Pull request: to be linked after creation. Status: open draft; not merged or deployed.
+
+---
+
+## 32. Separate generative TechNova AI using Cloudflare Workers AI
+
+**Status:** Open draft PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59); not merged and not deployed. The previous Gemini branch was deleted by the user, so this implementation is rebuilt from the current `main` branch using Cloudflare Workers AI.
+
+### Scope and architecture
+
+- Adds a separate generative chat page at `pages/technova-ai.html`.
+- Adds `js/technova-ai.js` for chat interaction, prompt suggestions and browser-local conversation history.
+- Adds `functions/api/technova-ai.js` as a same-origin Cloudflare Pages Function that calls the Cloudflare Workers AI binding named `AI`.
+- Uses model `@cf/zai-org/glm-4.7-flash`, currently listed by Cloudflare as available on the Workers Free plan.
+- Adds a link from the existing `pages/ai-assistant.html` to the new page. The original assistant scripts and existing tools are retained.
+- Keeps chat history in the visitor's browser local storage; it is not written to Supabase.
+- Adds setup and QA documentation in `docs/technova-ai-setup.md` and `docs/technova-ai-qa.md`.
+
+### Cloudflare configuration required
+
+The owner must add a Workers AI binding named `AI` to the **Preview** environment of the `technova` Pages project, then trigger a new Preview deployment. The setup guide contains the steps. The Production environment is deliberately not configured by this change. When/if the feature is approved for release, Production binding configuration can be considered separately.
+
+Cloudflare documents a 10,000-Neuron daily free allocation on Workers Free, subject to model availability and service limits. Exceeding the allowance can cause requests to fail until the daily reset. Some other models require paid billing; the selected model is documented as available on the Free plan. Verify current pricing/model availability before public promotion.
+
+### Privacy and safety
+
+- No Gemini, Groq, OpenAI or other third-party provider key is required or embedded.
+- Messages are sent to Cloudflare Workers AI through the same-origin Pages Function.
+- The Function validates origin, content type, message roles, message count, per-message length and total request size.
+- The browser displays model responses as text rather than trusting model-provided HTML.
+- Visitors are warned not to submit passwords, private keys or sensitive personal information.
+- No durable per-user rate limiter is included; Cloudflare rate limiting/abuse monitoring should be considered before broad public promotion.
+- No Supabase schema, RLS, settings, Edge Functions, credentials or production data are changed.
+
+### Validation status
+
+- Repository changes are isolated to the new assistant, its entry link, documentation and this master document.
+- Real Workers AI response testing requires the Preview binding and a successful Preview deployment; this has not yet been verified.
+- Manual browser, responsive, keyboard and screen-reader QA remains outstanding.
+- No production deployment is performed or authorised by this PR.
+
+### Pull request
+
+[PR #59 — Add separate Cloudflare Workers AI assistant](https://github.com/Elliots-Boys/TechNova/pull/59). Status: open draft; not merged or deployed.
+
+### Reliability follow-up — GLM response and stuck requests
+
+A follow-up update to PR #59 addresses the initial Preview test that remained on “Thinking…”:
+
+- Keeps the existing Cloudflare Workers AI provider and model, but explicitly disables GLM-4.7-Flash hidden reasoning using `chat_template_kwargs.enable_thinking: false` and clears reasoning context between requests.
+- Uses `max_completion_tokens: 1200` rather than the deprecated `max_tokens` input.
+- Adds a 60-second browser request timeout using `AbortController`; if a request stalls, the user receives a clear timeout message and the send controls are restored.
+- Updates setup and QA documentation to describe these settings and the timeout test.
+- This is a Preview-only code change in PR #59. It does not merge the PR, deploy Production, change Supabase, or add a third-party provider.
+- A real response from the newly deployed Preview still needs to be confirmed. If Cloudflare's model service remains unreliable after this change, reassess provider options and their current age/terms and pricing requirements before switching.
+
+### Preview cache fix — 2 December 2026
+
+The first reliability update changed `js/technova-ai.js` but retained the same `?v=1` script URL in `pages/technova-ai.html`. Browsers could therefore reuse the previously cached JavaScript and miss the timeout/reasoning changes. The HTML now references `../js/technova-ai.js?v=2` to force browsers to fetch the updated script. This is included in PR #59 and the resulting Preview deployment must be tested. No Production deployment or merge was performed.
+
+
+---
+
+## 33. TechNova AI document support, streaming and conversation sidebar (PR #59 follow-up)
+
+**Status:** Added to the existing open draft PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59); Preview testing required. Not merged and not deployed to Production.
+
+### Changes
+- Adds a multi-conversation sidebar with New chat, switching, individual deletion and clear-history controls. Up to 30 conversations are stored in browser localStorage; they are not cloud-synchronised.
+- Adds document attachment support for text-based PDF, DOCX, TXT, Markdown, CSV and JSON. Up to three files, 8 MB each; extracted combined text capped at 45,000 characters. Browser-side PDF.js/Mammoth extraction; no permanent file storage or Supabase changes.
+- Sends extracted document text with the user's prompt to Workers AI. Adds explicit untrusted-document handling in the system prompt.
+- Adds downloadable Word (.docx) output for AI responses. Export is clean text and does not preserve original layout, styles, tables, images or tracked changes.
+- Adds streamed response handling and increases the browser abort timeout from 60 to 120 seconds. Streaming improves perceived responsiveness but does not reduce model inference time.
+- Adds setup and QA documentation. Original TechNova AI remains unchanged.
+
+### Limitations and required QA
+- Scanned/image-only PDF OCR, legacy DOC, PPT/PPTX, XLS/XLSX and image uploads are not included.
+- Streaming must be tested against the deployed Cloudflare Pages Preview runtime. The endpoint expects the Workers AI streaming binding result to be a ReadableStream of SSE data events.
+- Manual Preview testing is required for document extraction, context accuracy, DOCX download, sidebar persistence, mobile/accessibility and error handling.
+- No Supabase schema/storage/policy changes, merge or Production deployment are included.
