@@ -58,3 +58,9 @@
 - [ ] Confirm no Supabase schema, profile write, authentication flow, password, email address, or conversation auto-memory changes were introduced.
 - [ ] Confirm chat still works if the Supabase CDN, auth lookup or profiles lookup is unavailable.
 - Privacy: account name and signup date are read-only context; user-added memories are explicit, editable, browser-local and not stored in Supabase. Avoid saving sensitive information.
+
+
+### Messaging hotfix regression
+- [ ] Open the latest PR64 preview in a fresh tab and confirm the chat UI initializes without a JavaScript syntax error.
+- [ ] Send a normal text message and confirm an assistant response is received.
+- [ ] Confirm Stop, project switching, account memory panel, and existing chat history still initialize.
