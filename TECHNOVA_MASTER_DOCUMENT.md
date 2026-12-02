@@ -920,7 +920,7 @@ Pull request: to be linked after creation. Status: open draft; not merged or dep
 
 ## 32. Separate Google Gemini AI experiment
 
-**Status:** Prepared on branch `feature/gemini-ai-separate-page` for review in a separate pull request. Not merged and not deployed to production.
+**Status:** Open draft pull request [#58](https://github.com/Elliots-Boys/TechNova/pull/58) on branch `feature/gemini-ai-separate-page`. Not merged and not deployed to production. A Cloudflare Pages preview may be generated automatically for the pull request.
 
 ### Purpose and backup
 
