@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the central project memory for TechNova. Update it whenever a significant architectural decision, feature, deployment, bug, pull request, or roadmap decision changes.
 >
-> **Last consolidated:** 25 November 2026  
+> **Last consolidated:** 2 December 2026  
 > **Repository:** [Elliots-Boys/TechNova](https://github.com/Elliots-Boys/TechNova)  
 > **Live website:** [https://technova-bmm.pages.dev](https://technova-bmm.pages.dev/)
 
@@ -911,7 +911,7 @@ Pull request: to be linked after creation. Status: open draft; not merged or dep
 
 ## 32. Separate generative TechNova AI using Cloudflare Workers AI
 
-**Status:** Open draft PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59); not merged and not deployed. The previous Gemini branch was deleted by the user, so this implementation is rebuilt from the current `main` branch using Cloudflare Workers AI.
+**Status:** Merged into `main` by PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59) on 2 December 2026 (merge commit `a089445c5f26cf307bd7cc293a0a06c00a22113a`). The previous Gemini branch was deleted by the user, so this implementation was rebuilt from the current `main` branch using Cloudflare Workers AI. Production deployment status is not verified by this document update.
 
 ### Scope and architecture
 
@@ -970,7 +970,7 @@ The first reliability update changed `js/technova-ai.js` but retained the same `
 
 ## 33. TechNova AI document support, streaming and conversation sidebar (PR #59 follow-up)
 
-**Status:** Added to the existing open draft PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59); Preview testing required. Not merged and not deployed to Production.
+**Status:** Included in PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59), merged into `main` on 2 December 2026 (merge commit `a089445c5f26cf307bd7cc293a0a06c00a22113a`). Preview/manual testing status should be confirmed before relying on these features in Production.
 
 ### Changes
 - Adds a multi-conversation sidebar with New chat, switching, individual deletion and clear-history controls. Up to 30 conversations are stored in browser localStorage; they are not cloud-synchronised.
@@ -985,3 +985,50 @@ The first reliability update changed `js/technova-ai.js` but retained the same `
 - Streaming must be tested against the deployed Cloudflare Pages Preview runtime. The endpoint expects the Workers AI streaming binding result to be a ReadableStream of SSE data events.
 - Manual Preview testing is required for document extraction, context accuracy, DOCX download, sidebar persistence, mobile/accessibility and error handling.
 - No Supabase schema/storage/policy changes, merge or Production deployment are included.
+
+
+---
+
+## 34. TechNova AI chat experience and conversation management (PR 1)
+
+**Status:** Implemented on branch `feature/technova-ai-chat-experience-pr1`; pull request created for review. Not merged or deployed by this work.
+
+### Scope
+
+Combines the first two agreed feature groups into the first of four planned TechNova AI PRs.
+
+- Adds Markdown rendering for assistant responses, including headings, paragraphs, lists, tables, blockquotes, links and inline code.
+- Adds syntax highlighting for fenced code blocks and individual code-copy controls.
+- Sanitises rendered Markdown with DOMPurify. User messages continue to render as plain text. If the formatting libraries cannot load, assistant messages fall back to plain text.
+- Adds Copy response, Edit user message, Regenerate latest answer and Stop generation controls.
+- Editing a prior user message removes later messages in that conversation and resends the revised prompt.
+- Regeneration reuses the latest user prompt and prior conversation context.
+- Stop generation aborts the active request and retains any partial streamed response already received.
+- Adds browser-local conversation search across titles and message contents.
+- Adds rename, pin/unpin and separate Pinned/Recent conversation sections.
+- Preserves the existing browser-local conversation store, document attachment extraction and DOCX answer export.
+
+### Files
+
+- `pages/technova-ai.html`
+- `js/technova-ai.js`
+- `docs/technova-ai-pr1-qa.md`
+- `TECHNOVA_MASTER_DOCUMENT.md`
+
+### Dependencies and limitations
+
+- Markdown parsing, sanitisation and syntax highlighting use version-pinned jsDelivr dependencies (`marked`, `DOMPurify`, `highlight.js`). If these libraries fail to load, assistant messages are shown as safe plain text.
+- Search and conversation management operate on browser-local history only; there is no cross-device synchronisation.
+- Editing a previous prompt does not restore attachments from its original request. The user can reattach the document before sending a new prompt.
+- DOCX output remains a clean text export and does not preserve original document layout, images, tables or tracked changes.
+- Manual Preview tests are required for streamed stop behaviour, formatting, message controls, local search, rename/pin persistence, document regression and mobile/accessibility behaviour.
+- No Supabase schema, settings, RLS, Storage, Edge Functions or production data are changed.
+- No merge or Production deployment is performed or authorised by this PR.
+
+### Validation
+
+Static source review is performed before the PR is opened. Full browser QA remains outstanding and is recorded in `docs/technova-ai-pr1-qa.md`.
+
+### Pull request
+
+[PR #60 — Improve TechNova AI chat experience and conversation management](https://github.com/Elliots-Boys/TechNova/pull/60). Status: open draft; not merged or deployed.
