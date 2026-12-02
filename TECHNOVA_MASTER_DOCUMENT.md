@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the central project memory for TechNova. Update it whenever a significant architectural decision, feature, deployment, bug, pull request, or roadmap decision changes.
 >
-> **Last consolidated:** 25 November 2026  
+> **Last consolidated:** 2 December 2026  
 > **Repository:** [Elliots-Boys/TechNova](https://github.com/Elliots-Boys/TechNova)  
 > **Live website:** [https://technova-bmm.pages.dev](https://technova-bmm.pages.dev/)
 
@@ -930,8 +930,8 @@ Pull request: to be linked after creation. Status: open draft; not merged or dep
 
 ### Implementation
 
-- Adds `js/gemini-ai.js` for the independent chat UI and browser-local conversation history.
-- Adds `functions/api/gemini.js` as a same-origin Cloudflare Pages Function. It reads the encrypted `GEMINI_API_KEY` binding server-side and calls Google's Gemini Developer API using the `gemini-3.8-flash` model.
+- Adds `js/gemini-ai.js` for the independent chat UI, browser-local conversation history, and safe Markdown/code-block rendering. Fixed a malformed JavaScript line that previously prevented the chat controller from loading.
+- Adds `functions/api/gemini.js` as a same-origin Cloudflare Pages Function. It reads the encrypted `GEMINI_API_KEY` binding server-side and calls Google's Gemini Developer API using the `gemini-3.8-flash` model by default. Switch to `gemini-3.5-flash-lite` by changing the MODEL constant.
 - Limits request history to 12 messages, individual messages to 4,000 characters and total request text to 16,000 characters. Rejects malformed and cross-origin requests and does not cache responses.
 - Adds `docs/gemini-ai-setup.md` with secret setup, free-tier caveats and a manual test checklist.
 - Does not use Supabase, alter existing AI logic, change database schema, or store the API key in browser code or Git.
@@ -951,7 +951,7 @@ Pull request: to be linked after creation. Status: open draft; not merged or dep
 
 ### Validation still required
 
-- JavaScript syntax and server function validation.
+- Confirm the latest Cloudflare Preview build completes after the latest source changes.
 - Confirm the Preview secret is configured and the Pages Function receives it.
 - Test a basic prompt, multi-turn context, free quota exhaustion, malformed requests, and cross-origin rejection.
 - Confirm the API key is absent from browser assets and responses.
