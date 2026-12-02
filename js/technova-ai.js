@@ -43,7 +43,7 @@
     if(aiAccount.name)lines.push('Account name: '+aiAccount.name);
     if(aiAccount.createdAt)lines.push('TechNova account created: '+aiAccount.createdAt);
     if(aiMemories.length)lines.push('User-approved saved memories:\n'+aiMemories.map((item,index)=>(index+1)+'. '+item).join('\n'));
-    return lines.length>1?'\\n\\n'+lines.join('\\n'):'';
+    return lines.length>1?'\n\n'+lines.join('\n'):'';
   }
   async function initAccountMemory(){
     const statusEl=$('aiMemoryStatus');if(!statusEl)return;
@@ -77,7 +77,7 @@
     if(value.length>300){$('aiMemoryStatus').textContent='Keep each memory under 300 characters.';return}
     if(aiMemories.length>=30){$('aiMemoryStatus').textContent='You can save up to 30 memories.';return}
     if(aiMemories.some(item=>item.toLowerCase()===value.toLowerCase())){$('aiMemoryStatus').textContent='That memory is already saved.';return}
-    aiMemories.push(value);if(!saveMemories()){$('aiMemories').pop();$('aiMemoryStatus').textContent='Could not save memory in this browser.';return}
+    aiMemories.push(value);if(!saveMemories()){aiMemories.pop();$('aiMemoryStatus').textContent='Could not save memory in this browser.';return}
     field.value='';$('aiMemoryStatus').textContent='Memory saved. It will be included with your future AI requests.';renderMemories();
   });
   $('aiMemoryClear')?.addEventListener('click',()=>{
