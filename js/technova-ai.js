@@ -1,9 +1,9 @@
 'use strict';
 (() => {
-  const KEY='technova-ai-conversations-v2', MAX_CHATS=30, MAX_MESSAGES=20, MAX_FILE=8*1024*1024, MAX_DOC_TEXT=45000;
+  const KEY='technova-ai-conversations-v2', PERSONAL_KEY='technova-ai-personalisation-v1', MAX_CHATS=30, MAX_MESSAGES=20, MAX_FILE=8*1024*1024, MAX_DOC_TEXT=45000;
   const $=id=>document.getElementById(id);
   const chat=$('aiChat'), form=$('aiForm'), input=$('aiInput'), status=$('aiStatus'), send=$('aiSend'), stop=$('aiStop');
-  let chats=load(), active=chats[0]?.id||null, busy=false, docs=[], activeController=null, activeReader=null, stopRequested=false;
+  let chats=load(), active=chats[0]?.id||null, busy=false, docs=[], activeController=null, activeReader=null, stopRequested=false, recognition=null;
 
   function load(){
     try{
@@ -197,13 +197,13 @@
     const bubble=document.createElement('div');bubble.className='ai-msg assistant';const wrap=document.createElement('div');wrap.className='ai-message-wrap assistant';wrap.append(bubble);chat.append(wrap);
     let reply='';
     try{
-      const response=await fetch('/api/technova-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,stream:true}),signal:controller.signal});
+      const response=await fetch('/api/technova-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,stream:true,personalization:loadPersonalisation()}),signal:controller.signal});
       if(!response.ok){const error=await response.json().catch(()=>({}));throw Error(error.error||'The AI service could not complete that request.')}
       if(!response.body)throw Error('Streaming is not available in this browser.');
       reply=await readStream(response,text=>{reply=text;renderMarkdown(bubble,text);chat.scrollTop=chat.scrollHeight});
       if(stopRequested){if(reply.trim()){c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderChat()}status.textContent='Response stopped.';return}
       if(!reply.trim())throw Error('The AI returned an empty response.');
-      c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
+      c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';if($('aiSpeakReplies').checked)speak(reply.trim());
     }catch(error){
       if(stopRequested||error.name==='AbortError'){
         if(reply.trim()){c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderChat()}
@@ -235,5 +235,40 @@
     if(busy||!confirm('Delete all saved conversations from this browser?'))return;
     chats=[];active=null;save();renderAll();status.textContent='All saved conversations cleared.';
   });
+
+  function loadPersonalisation(){
+    try{const value=JSON.parse(localStorage.getItem(PERSONAL_KEY)||'{}');return{instructions:typeof value.instructions==='string'?value.instructions.slice(0,3000):'',memory:typeof value.memory==='string'?value.memory.slice(0,3000):''}}catch(_){return{instructions:'',memory:''}}
+  }
+  function savePersonalisation(){
+    const value={instructions:$('aiCustomInstructions').value.trim().slice(0,3000),memory:$('aiMemory').value.trim().slice(0,3000)};
+    try{localStorage.setItem(PERSONAL_KEY,JSON.stringify(value));status.textContent='Your instructions and memory have been saved on this device.'}
+    catch(_){status.textContent='Could not save these details. Check available browser storage.'}
+  }
+  function speak(text){
+    if(!('speechSynthesis'in window)){status.textContent='Spoken replies are not supported in this browser.';return}
+    window.speechSynthesis.cancel();const clean=String(text).replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g,'$1').replace(/\x60\x60\x60[\\s\\S]*?\x60\x60\x60/g,' Code example omitted. ').replace(/[*_>#\x60]/g,' ').slice(0,5000);
+    const utterance=new SpeechSynthesisUtterance(clean);utterance.lang='en-GB';window.speechSynthesis.speak(utterance);
+  }
+  function setupVoice(){
+    const button=$('aiVoiceInput'),SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SpeechRecognition){button.disabled=true;button.title='Voice input is not supported in this browser';button.textContent='🎙️ Voice unavailable';return}
+    button.addEventListener('click',()=>{
+      if(recognition){recognition.stop();recognition=null;button.textContent='🎙️ Voice';return}
+      const instance=new SpeechRecognition();recognition=instance;instance.lang='en-GB';instance.interimResults=true;instance.continuous=false;
+      button.textContent='Listening…';status.textContent='Listening. Speak your message, then wait for the transcription.';
+      let finalText='';
+      instance.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const part=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=part;else interim+=part}input.value=(finalText+' '+interim).trim()};
+      instance.onerror=()=>{status.textContent='Voice input could not start. Check microphone permission and browser support.'};
+      instance.onend=()=>{recognition=null;button.textContent='🎙️ Voice';if(input.value.trim())status.textContent='Voice transcription ready. Review it, then press Send.'};
+      try{instance.start()}catch(_){recognition=null;button.textContent='🎙️ Voice';status.textContent='Could not start voice input.'}
+    });
+  }
+  const savedPersonalisation=loadPersonalisation();$('aiCustomInstructions').value=savedPersonalisation.instructions;$('aiMemory').value=savedPersonalisation.memory;
+  $('aiSavePersonalisation').addEventListener('click',savePersonalisation);
+  $('aiClearPersonalisation').addEventListener('click',()=>{if(!confirm('Clear saved custom instructions and memory from this browser?'))return;localStorage.removeItem(PERSONAL_KEY);$('aiCustomInstructions').value='';$('aiMemory').value='';status.textContent='Saved instructions and memory cleared from this browser.'});
+  $('aiSpeakReplies').addEventListener('change',event=>{if(!event.target.checked&&'speechSynthesis'in window)window.speechSynthesis.cancel()});
+  setupVoice();
+  window.addEventListener('beforeunload',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();if(recognition)recognition.stop()});
+
   if(!chats.length)makeChat();else renderAll();
 })();
