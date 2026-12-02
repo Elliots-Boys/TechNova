@@ -494,7 +494,8 @@
   $('aiDataExportChart').addEventListener('click',()=>{if(!chartSvg)return;const source=new XMLSerializer().serializeToString(chartSvg);downloadTextFile('technova-data-chart.svg',source,'image/svg+xml')});
   $('aiDataClear').addEventListener('click',()=>{dataset=null;$('aiDataStatus').textContent='Dataset cleared.';renderDataset()});
 
-  renderProjects();renderDataset();\n  initAccountMemory();
+  renderProjects();renderDataset();
+  initAccountMemory();
   chats.forEach(c=>{if(!c.projectId)c.projectId='general'});
   if(!chats.length)makeChat();else {if(!chats.some(c=>(c.projectId||'general')===activeProject)){activeProject='general';saveProjects()}active=chats.find(c=>(c.projectId||'general')===activeProject)?.id||null;if(!active)makeChat();else renderAll()}
 })();
