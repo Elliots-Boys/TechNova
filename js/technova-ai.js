@@ -3,6 +3,7 @@
   const KEY='technova-ai-conversations-v2', PROJECT_KEY='technova-ai-projects-v1', ACTIVE_PROJECT_KEY='technova-ai-active-project-v1', MAX_CHATS=30, MAX_MESSAGES=20, MAX_FILE=8*1024*1024, MAX_DOC_TEXT=45000;
   const $=id=>document.getElementById(id);
   const chat=$('aiChat'), form=$('aiForm'), input=$('aiInput'), status=$('aiStatus'), send=$('aiSend'), stop=$('aiStop');
+  const nonStreamTest=$('aiNonStreamTest');
   let chats=load(), active=chats[0]?.id||null, busy=false, docs=[], imageAttachment=null, activeController=null, activeReader=null, stopRequested=false, projects=loadProjects(), activeProject=localStorage.getItem(ACTIVE_PROJECT_KEY)||'general', dataset=null, chartSvg=null;
 
   function load(){
@@ -176,7 +177,7 @@
   }
   function setBusy(value){
     busy=value;send.disabled=value;input.disabled=value;$('aiAttach').disabled=value;$('aiRemoveFiles').disabled=value;$('aiImageAttach').disabled=value;$('aiRemoveImage').disabled=value;$('aiWebSearch').disabled=value;$('aiNewChat').disabled=value;$('aiClearHistory').disabled=value;
-    stop.hidden=!value;send.hidden=value;renderSidebar();
+    stop.hidden=!value;send.hidden=value;if(nonStreamTest)nonStreamTest.disabled=value;renderSidebar();
   }
   function stopGeneration(){
     if(!busy||!activeController)return;
@@ -295,6 +296,30 @@
     if(image)generateVision(question,image);else generate(question,[]);
   }
   form.addEventListener('submit',event=>{event.preventDefault();const question=input.value.trim();if(!question||busy)return;if(imageAttachment&&docs.length){status.textContent='Send an image and documents in separate messages for now. Your attachments and message have been kept.';return}if(imageAttachment&&question.length>2000){status.textContent='Image questions are limited to 2,000 characters.';return}if(!imageAttachment&&$('aiWebSearch').checked&&question.length>1024){status.textContent='Web search questions are limited to 1,024 characters.';return}input.value='';sendMessage(question)});
+  if(nonStreamTest&&/^[a-f0-9-]+\\.technova-bmm\\.pages\\.dev$/i.test(location.hostname)){
+    nonStreamTest.hidden=false;
+    nonStreamTest.addEventListener('click',async()=>{
+      if(busy)return;
+      setBusy(true);status.textContent='Testing the AI model without streaming…';
+      const controller=new AbortController();activeController=controller;let timedOut=false;
+      const started=performance.now();const timer=setTimeout(()=>{timedOut=true;controller.abort()},120000);
+      try{
+        const response=await fetch('/api/technova-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+          messages:[{role:'user',content:'Reply with exactly: TechNova AI non-streaming test successful.'}],
+          stream:false,diagnostic:'non-streaming-test'
+        }),signal:controller.signal});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw Error(data.error||'The non-streaming test request failed.');
+        if(typeof data.reply!=='string'||!data.reply.trim())throw Error('The AI service returned no text in non-streaming mode.');
+        const seconds=((performance.now()-started)/1000).toFixed(1);
+        status.textContent='Non-streaming test succeeded in '+seconds+' seconds. The model returned: '+data.reply.trim().slice(0,140);
+      }catch(error){
+        status.textContent=timedOut?'The non-streaming test timed out after 2 minutes.':(error.message||'The non-streaming test failed.');
+      }finally{
+        clearTimeout(timer);activeController=null;setBusy(false);input.focus();
+      }
+    });
+  }
   stop.addEventListener('click',stopGeneration);
   $('aiHistorySearch').addEventListener('input',renderSidebar);
   document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{input.value=button.dataset.prompt||'';input.focus()}));
