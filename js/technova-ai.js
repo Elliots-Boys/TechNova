@@ -42,7 +42,7 @@
     const lines=['Signed-in TechNova account context (use only when relevant; do not assume anything beyond these details):'];
     if(aiAccount.name)lines.push('Account name: '+aiAccount.name);
     if(aiAccount.createdAt)lines.push('TechNova account created: '+aiAccount.createdAt);
-    if(aiMemories.length)lines.push('User-approved saved memories:\n'+aiMemories.map((item,index)=>(index+1)+'. '+item).join('\n'));
+    if(aiMemories.length)lines.push('User-approved saved memories (up to 3,000 characters):\n'+aiMemories.map((item,index)=>(index+1)+'. '+item).join('\n').slice(0,3000));
     return lines.length>1?'\n\n'+lines.join('\n'):'';
   }
   async function initAccountMemory(){
@@ -338,7 +338,7 @@
     setBusy(true);stopRequested=false;status.textContent='Looking at your image…';
     const controller=new AbortController();activeController=controller;const timer=setTimeout(()=>controller.abort(),AI_REQUEST_TIMEOUT_MS);
     try{
-      const response=await fetch('/api/technova-vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question+accountMemoryContext(),image:image.dataUrl}),signal:controller.signal});
+      const response=await fetch('/api/technova-vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,image:image.dataUrl}),signal:controller.signal});
       const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Image analysis could not complete that request.');
       if(typeof data.reply!=='string'||!data.reply.trim())throw Error('The image model returned an empty answer.');
       c.messages.push({role:'assistant',content:data.reply.trim().slice(0,12000)});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
