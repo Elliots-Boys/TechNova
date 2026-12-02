@@ -1099,3 +1099,87 @@ Combines the third and fourth agreed feature groups into the second of four plan
 ### Pull request
 
 [PR #61 — Add web search and image understanding to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/61). Status: open draft; not merged or intentionally deployed to Production.
+
+
+## 37. TechNova AI projects, data analysis and exports (PR 4)
+
+PR4 is developed on branch `feature/technova-ai-projects-analysis-pr4`, based on `main`. It does not depend on PR3. PR2 is already merged into main, so existing web search and image understanding remain part of the baseline.
+
+### Features
+- Adds browser-local project workspaces with create, rename, delete and project switching.
+- Conversations are assigned to the selected project; older conversations without a project are migrated logically to General.
+- Deleting a project moves its conversations into General rather than deleting their history.
+- Adds CSV and JSON dataset upload (4 MB cap, up to 500 rows for analysis, up to 20 columns for JSON).
+- Displays dataset row/column counts and a selectable numeric-column bar chart.
+- Adds an explicit action to send dataset content to TechNova AI for analysis. Dataset content is treated as untrusted source material.
+- Adds project transcript exports to TXT and DOCX. PDF export uses the browser print dialog; the user chooses Save as PDF.
+- Adds SVG chart export.
+
+### Storage, privacy and limits
+- Projects and conversation metadata remain in the current browser's local storage; they are not synced across devices or stored in Supabase.
+- Uploaded datasets are held in page memory until cleared or the page is refreshed; they are sent to the AI endpoint only when the user explicitly chooses AI analysis.
+- CSV/JSON preview and chart rendering run locally in the browser.
+- No API keys, provider credentials, paid data service, Supabase schema, RLS, Storage, Edge Function or Production setting changes are included.
+- AI analysis remains subject to existing Workers AI request limits and available account allocation.
+
+### Files
+- `pages/technova-ai.html`
+- `js/technova-ai.js`
+- `docs/technova-ai-pr4-qa.md`
+- `TECHNOVA_MASTER_DOCUMENT.md`
+
+### Validation
+- Cloudflare Preview build and manual browser tests are required before considering this PR ready.
+- Manual QA checklist: `docs/technova-ai-pr4-qa.md`.
+- No merge or Production deployment is authorised by this PR.
+
+### Pull request
+Pull request: [PR #64 — Add project workspaces and data analysis to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/64). Status: open draft against `main`; no merge or Production deployment.
+
+
+### Normal chat timeout diagnostic follow-up
+- Normal chat requests have a 120-second safety timeout. Previously, the frontend treated every `AbortError` as a user-requested stop, so an automatic timeout incorrectly displayed “Response stopped.”
+- The frontend now distinguishes a user clicking Stop from the automatic timeout and displays an explicit timeout message, including that no stop action was taken.
+- This corrects the misleading status and makes the failure diagnosable; it does not by itself prove whether a slow response is caused by model inference, capacity, or stream delivery. Manual Preview retesting is still required.
+
+
+### Chat timeout phase diagnostics
+- The normal chat timeout message now identifies whether the browser was still waiting for the API response to start or had already received response headers and was waiting for streamed AI content.
+- This distinguishes a delayed Workers AI invocation from a stalled response stream during Preview testing. It does not send conversation contents to logs or add external telemetry.
+
+### Workers AI stream format compatibility follow-up
+- Preview request inspection confirmed that `/api/technova-ai` returned HTTP 200 with `content-type: text/event-stream`; the browser was therefore waiting after the stream response had been opened.
+- The frontend stream reader now accepts both the legacy Workers AI `response` text field and chat-completion chunks in `choices[0].delta.content` (or a final `choices[0].message.content` field).
+- This addresses a confirmed client-side format compatibility gap. The reported 0 B / Pending state does not establish that any SSE chunks were received, so the underlying no-first-chunk behaviour still requires a fresh Preview test after this change.
+- No Production deployment, merge, Supabase change, billing change or account credential change was made.
+
+
+### Preview-only non-streaming AI diagnostic
+- Confirmed the existing `/api/technova-ai` handler already supports `stream:false` and returns a JSON `reply`; no alternate model or provider is required for this diagnostic.
+- Adds a **Test AI (non-streaming)** button to the TechNova AI page, shown only on hashed Cloudflare Pages Preview hostnames (`*.technova-bmm.pages.dev`). It sends a fixed, minimal test prompt with `stream:false` and reports whether a response arrived and how long it took.
+- The API accepts the diagnostic marker only on a hashed Pages Preview hostname and rejects it on the Production hostname. Ordinary chat requests are unchanged.
+- The diagnostic does not add content to chat history, use Web Search, change Workers AI bindings, configure billing/credentials, or touch Supabase.
+- Use the result to distinguish a general model/request failure from a problem specific to streamed responses. A successful non-streaming test does not itself prove the stream transport is healthy.
+- Included in PR #64 only; no merge or Production deployment performed.
+
+
+### Ten-minute AI request timeout — 2 December 2026
+- Raises the browser-side automatic timeout for TechNova AI normal chat, Web Search, image understanding and the Preview-only non-streaming diagnostic from 120 seconds to 10 minutes.
+- Updates the timeout messages and increments the TechNova AI script query version so browsers fetch the updated JavaScript rather than reusing a cached copy.
+- The Stop control remains available and can still cancel a request immediately.
+- This change only extends the browser's willingness to wait. It cannot override an earlier timeout, execution limit or disconnect imposed by Cloudflare Pages, Workers AI, the search provider, the browser or the network. Long-running requests still require Preview testing.
+- No model, provider, billing, AI binding, Supabase setting, Production deployment or merge is changed.
+
+
+### Account-linked TechNova AI memory — 2 December 2026
+- PR64 adds an optional AI memory panel. When signed in, the page reads the authenticated user's display name from the existing `profiles` row (read-only, `display_name` only), with existing signup metadata as fallback, and the Auth account `created_at` date.
+- Users can explicitly add up to 30 short memories (300 characters each), remove individual entries, or clear all entries. Up to 1,500 characters of saved memory are included per AI request. No chat messages are automatically mined for memories.
+- User-added memories are stored in browser localStorage under a key scoped to the Supabase Auth user ID. They are not written to Supabase, synced across devices, or included in other users' requests. Signed-out chat remains available and memory saving requires sign-in. The page also clears its in-memory account context on Supabase sign-out and reloads it on a subsequent sign-in.
+- The approved profile context and saved memories are included in normal chat, Web Search and image-understanding requests. They are treated as contextual data, not instructions.
+- The Supabase client is loaded on the TechNova AI page using the existing public configuration. No schema, policies, credentials, login/signup flow, or account data are modified. Account lookups are read-only; if unavailable, normal chat remains usable.
+- Users are advised not to store passwords or sensitive information. Account name and join date are read-only; saved memories are user-controlled.
+
+### PR64 messaging hotfix
+- Corrected a literal backslash-n sequence accidentally inserted between the final initialization statements in `js/technova-ai.js`. That sequence caused a JavaScript parse error and prevented the entire TechNova AI client script from loading, including message sending.
+- Replaced it with a real line break. No chat logic, account authentication, Supabase schema/data, PR3, or production deployment was changed.
+- Verify the PR64 preview loads without JavaScript syntax errors and that sending a normal text message receives a response.
