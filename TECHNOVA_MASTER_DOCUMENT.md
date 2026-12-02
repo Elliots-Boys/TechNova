@@ -1031,4 +1031,4 @@ Static source review is performed before the PR is opened. Full browser QA remai
 
 ### Pull request
 
-To be linked after PR creation.
+[PR #60 — Improve TechNova AI chat experience and conversation management](https://github.com/Elliots-Boys/TechNova/pull/60). Status: open draft; not merged or deployed.
