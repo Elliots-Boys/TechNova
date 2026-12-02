@@ -197,7 +197,6 @@ The user explicitly decided:
 **Capability wording:** Deterministic tools, templates, curated knowledge-bank answers, text substitutions, local calculations and external public-data lookups are not the same thing as generative AI. Describe each feature honestly.
 
 ### 7.5 AI features introduced in earlier work
-
 PR #26 was recorded as merged by the user. Its features included:
 - Browser-local chat history.
 - New chat and history selection.
@@ -397,8 +396,7 @@ No Supabase schema, RLS policy, settings, Edge Function, production data or depl
 
 These instructions reflect the user's explicit preferences.
 
-1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.
-2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
+1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
 3. **Separate branches and PRs.** Keep each feature isolated and reviewable.
 4. **User controls merging.** Create the PR; the user reviews and merges it.
 5. **No production deployment without explicit permission.**
@@ -598,7 +596,6 @@ Scope:
 - Add a community and spaces hub linking to existing Community, Ideas, Leaderboard, Showcase, Directory, Learning, Private Cloud and Google Drive pages.
 - Add administrator quick links to existing admin pages only after the existing role check succeeds. The admin panel is deliberately excluded from ordinary widget visibility toggles so a non-admin cannot reveal it by changing Personalise settings.
 - Add Personalise toggles for the new member-facing widgets and a manual QA checklist.
-
 Files:
 - `pages/dashboard.html`
 - `js/dashboard-workspace.js`
@@ -797,8 +794,7 @@ One integrated PR adds the following built-in Desktop applications and system fe
 
 1. **TechNova App Store:** curated built-in application catalogue with enable/disable controls. It does not execute arbitrary third-party extensions.
 2. **Virtual Desktops:** separate workspaces, create/rename/delete, window assignment and Ctrl+Alt+Arrow navigation.
-3. **Whiteboard Studio:** pointer/touch drawing, sticky notes, local persistence and PNG export.
-4. **Document Studio:** lightweight rich-text editor, saved documents, HTML/TXT export and print-to-PDF.
+3. **Whiteboard Studio:** pointer/touch drawing, sticky notes, local persistence and PNG export.4. **Document Studio:** lightweight rich-text editor, saved documents, HTML/TXT export and print-to-PDF.
 5. **Spreadsheet Studio:** editable grid, cell references, basic arithmetic, SUM/AVERAGE/MIN/MAX ranges, row/column expansion and CSV export.
 6. **API Studio:** browser-origin HTTP requests, JSON headers/body, response inspection and saved request collections; CORS restrictions apply.
 7. **Desktop Widgets:** local clock/calendar/task/quick-note widgets, hide/show and drag-to-reorder.
@@ -957,3 +953,15 @@ Cloudflare documents a 10,000-Neuron daily free allocation on Workers Free, subj
 ### Pull request
 
 [PR #59 — Add separate Cloudflare Workers AI assistant](https://github.com/Elliots-Boys/TechNova/pull/59). Status: open draft; not merged or deployed.
+
+### Reliability follow-up — GLM response and stuck requests
+
+A follow-up update to PR #59 addresses the initial Preview test that remained on “Thinking…”:
+
+- Keeps the existing Cloudflare Workers AI provider and model, but explicitly disables GLM-4.7-Flash hidden reasoning using `chat_template_kwargs.enable_thinking: false` and clears reasoning context between requests.
+- Uses `max_completion_tokens: 1200` rather than the deprecated `max_tokens` input.
+- Adds a 60-second browser request timeout using `AbortController`; if a request stalls, the user receives a clear timeout message and the send controls are restored.
+- Updates setup and QA documentation to describe these settings and the timeout test.
+- This is a Preview-only code change in PR #59. It does not merge the PR, deploy Production, change Supabase, or add a third-party provider.
+- A real response from the newly deployed Preview still needs to be confirmed. If Cloudflare's model service remains unreliable after this change, reassess provider options and their current age/terms and pricing requirements before switching.
+
