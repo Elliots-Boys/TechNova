@@ -38,3 +38,11 @@
 - [ ] If non-streaming succeeds but normal chat streaming still stalls, investigate the streaming transport/model stream separately.
 - [ ] Confirm the diagnostic button is hidden on the Production hostname and the API rejects the diagnostic mode there.
 - [ ] Confirm the diagnostic does not add a conversation message, enable Web Search, or change account settings.
+
+
+## AI request timeout
+- [ ] Confirm normal chat can continue waiting for up to 10 minutes before the browser automatically aborts the request.
+- [ ] Confirm the Preview-only non-streaming diagnostic also waits up to 10 minutes.
+- [ ] Confirm Web Search and image-understanding requests use the same 10-minute browser timeout.
+- [ ] Confirm the Stop button still cancels an active request immediately.
+- [ ] Remember: this is the browser-side timeout; it cannot override any earlier timeout imposed by Cloudflare or the upstream AI service.
