@@ -73,7 +73,11 @@ export async function onRequestPost({ request, env }) {
   ];
 
   try {
-    const result = await env.AI.run(MODEL, { messages: prompt, max_tokens: 1200 });
+    const result = await env.AI.run(MODEL, {
+      messages: prompt,
+      max_completion_tokens: 1200,
+      chat_template_kwargs: { enable_thinking: false, clear_thinking: true }
+    });
     const reply = result?.response || result?.choices?.[0]?.message?.content;
     if (typeof reply !== 'string' || !reply.trim()) {
       return json({ error: 'The AI model returned an unexpected response. Please try again.' }, 502);
