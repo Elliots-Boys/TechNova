@@ -1161,3 +1161,11 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - The diagnostic does not add content to chat history, use Web Search, change Workers AI bindings, configure billing/credentials, or touch Supabase.
 - Use the result to distinguish a general model/request failure from a problem specific to streamed responses. A successful non-streaming test does not itself prove the stream transport is healthy.
 - Included in PR #64 only; no merge or Production deployment performed.
+
+
+### Ten-minute AI request timeout — 2 December 2026
+- Raises the browser-side automatic timeout for TechNova AI normal chat, Web Search, image understanding and the Preview-only non-streaming diagnostic from 120 seconds to 10 minutes.
+- Updates the timeout messages and increments the TechNova AI script query version so browsers fetch the updated JavaScript rather than reusing a cached copy.
+- The Stop control remains available and can still cancel a request immediately.
+- This change only extends the browser's willingness to wait. It cannot override an earlier timeout, execution limit or disconnect imposed by Cloudflare Pages, Workers AI, the search provider, the browser or the network. Long-running requests still require Preview testing.
+- No model, provider, billing, AI binding, Supabase setting, Production deployment or merge is changed.
