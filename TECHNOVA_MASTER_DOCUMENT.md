@@ -1135,3 +1135,9 @@ PR4 is developed on branch `feature/technova-ai-projects-analysis-pr4`, based on
 
 ### Pull request
 Pull request: [PR #64 — Add project workspaces and data analysis to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/64). Status: open draft against `main`; no merge or Production deployment.
+
+
+### Normal chat timeout diagnostic follow-up
+- Normal chat requests have a 120-second safety timeout. Previously, the frontend treated every `AbortError` as a user-requested stop, so an automatic timeout incorrectly displayed “Response stopped.”
+- The frontend now distinguishes a user clicking Stop from the automatic timeout and displays an explicit timeout message, including that no stop action was taken.
+- This corrects the misleading status and makes the failure diagnosable; it does not by itself prove whether a slow response is caused by model inference, capacity, or stream delivery. Manual Preview retesting is still required.
