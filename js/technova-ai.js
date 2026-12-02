@@ -201,6 +201,7 @@
       if(!response.ok){const error=await response.json().catch(()=>({}));throw Error(error.error||'The AI service could not complete that request.')}
       if(!response.body)throw Error('Streaming is not available in this browser.');
       reply=await readStream(response,text=>{reply=text;renderMarkdown(bubble,text);chat.scrollTop=chat.scrollHeight});
+      if(stopRequested){if(reply.trim()){c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderChat()}status.textContent='Response stopped.';return}
       if(!reply.trim())throw Error('The AI returned an empty response.');
       c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
     }catch(error){
