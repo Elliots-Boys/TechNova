@@ -279,7 +279,7 @@
     c.messages=c.messages.slice(0,index+1);c.updated=Date.now();save();renderChat();
     if(image)generateVision(question,image);else generate(question,[]);
   }
-  form.addEventListener('submit',event=>{event.preventDefault();const question=input.value.trim();if(!question||busy)return;input.value='';sendMessage(question)});
+  form.addEventListener('submit',event=>{event.preventDefault();const question=input.value.trim();if(!question||busy)return;if(imageAttachment&&docs.length){status.textContent='Send an image and documents in separate messages for now. Your attachments and message have been kept.';return}if(imageAttachment&&question.length>2000){status.textContent='Image questions are limited to 2,000 characters.';return}if(!imageAttachment&&$('aiWebSearch').checked&&question.length>1024){status.textContent='Web search questions are limited to 1,024 characters.';return}input.value='';sendMessage(question)});
   stop.addEventListener('click',stopGeneration);
   $('aiHistorySearch').addEventListener('input',renderSidebar);
   document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{input.value=button.dataset.prompt||'';input.focus()}));
