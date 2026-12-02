@@ -1092,4 +1092,4 @@ Combines the third and fourth agreed feature groups into the second of four plan
 
 ### Pull request
 
-To be linked after PR creation.
+[PR #61 — Add web search and image understanding to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/61). Status: open draft; not merged or intentionally deployed to Production.
