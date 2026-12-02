@@ -18,12 +18,16 @@ document.addEventListener('DOMContentLoaded', () => {
   })[character]);
 
   // Only generated, escaped HTML is inserted; raw model HTML is never trusted.
-  const inlineMarkdown = value => escapeHtml(value)
-    .replace(/`([^`]+)`/g, '<code class="gemini-inline-code">$1</code>')
-    .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>')
-    .replace(/\\*([^*]+)\\*/g, '<em>$1</em>')
-    .replace(/[([^]]+)]((https?:\/\/[^\s)]+))/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const inlineMarkdown = value => {
+    const tick = String.fromCharCode(96);
+    const escaped = escapeHtml(value);
+    return escaped
+      .replace(new RegExp(tick + '([^' + tick + ']+)' + tick, 'g'), '<code class="gemini-inline-code">$1</code>')
+      .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>')
+      .replace(/\\*([^*]+)\\*/g, '<em>$1</em>')
+      .replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  };
 
   const renderMarkdown = value => {
     const fragment = document.createDocumentFragment();
