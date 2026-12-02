@@ -964,3 +964,24 @@ A follow-up update to PR #59 addresses the initial Preview test that remained on
 ### Preview cache fix — 2 December 2026
 
 The first reliability update changed `js/technova-ai.js` but retained the same `?v=1` script URL in `pages/technova-ai.html`. Browsers could therefore reuse the previously cached JavaScript and miss the timeout/reasoning changes. The HTML now references `../js/technova-ai.js?v=2` to force browsers to fetch the updated script. This is included in PR #59 and the resulting Preview deployment must be tested. No Production deployment or merge was performed.
+
+
+---
+
+## 33. TechNova AI document support, streaming and conversation sidebar (PR #59 follow-up)
+
+**Status:** Added to the existing open draft PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59); Preview testing required. Not merged and not deployed to Production.
+
+### Changes
+- Adds a multi-conversation sidebar with New chat, switching, individual deletion and clear-history controls. Up to 30 conversations are stored in browser localStorage; they are not cloud-synchronised.
+- Adds document attachment support for text-based PDF, DOCX, TXT, Markdown, CSV and JSON. Up to three files, 8 MB each; extracted combined text capped at 45,000 characters. Browser-side PDF.js/Mammoth extraction; no permanent file storage or Supabase changes.
+- Sends extracted document text with the user's prompt to Workers AI. Adds explicit untrusted-document handling in the system prompt.
+- Adds downloadable Word (.docx) output for AI responses. Export is clean text and does not preserve original layout, styles, tables, images or tracked changes.
+- Adds streamed response handling and increases the browser abort timeout from 60 to 120 seconds. Streaming improves perceived responsiveness but does not reduce model inference time.
+- Adds setup and QA documentation. Original TechNova AI remains unchanged.
+
+### Limitations and required QA
+- Scanned/image-only PDF OCR, legacy DOC, PPT/PPTX, XLS/XLSX and image uploads are not included.
+- Streaming must be tested against the deployed Cloudflare Pages Preview runtime. The endpoint expects the Workers AI streaming binding result to be a ReadableStream of SSE data events.
+- Manual Preview testing is required for document extraction, context accuracy, DOCX download, sidebar persistence, mobile/accessibility and error handling.
+- No Supabase schema/storage/policy changes, merge or Production deployment are included.
