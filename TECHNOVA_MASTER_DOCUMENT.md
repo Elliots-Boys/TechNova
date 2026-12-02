@@ -1152,3 +1152,12 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - The frontend stream reader now accepts both the legacy Workers AI `response` text field and chat-completion chunks in `choices[0].delta.content` (or a final `choices[0].message.content` field).
 - This addresses a confirmed client-side format compatibility gap. The reported 0 B / Pending state does not establish that any SSE chunks were received, so the underlying no-first-chunk behaviour still requires a fresh Preview test after this change.
 - No Production deployment, merge, Supabase change, billing change or account credential change was made.
+
+
+### Preview-only non-streaming AI diagnostic
+- Confirmed the existing `/api/technova-ai` handler already supports `stream:false` and returns a JSON `reply`; no alternate model or provider is required for this diagnostic.
+- Adds a **Test AI (non-streaming)** button to the TechNova AI page, shown only on hashed Cloudflare Pages Preview hostnames (`*.technova-bmm.pages.dev`). It sends a fixed, minimal test prompt with `stream:false` and reports whether a response arrived and how long it took.
+- The API accepts the diagnostic marker only on a hashed Pages Preview hostname and rejects it on the Production hostname. Ordinary chat requests are unchanged.
+- The diagnostic does not add content to chat history, use Web Search, change Workers AI bindings, configure billing/credentials, or touch Supabase.
+- Use the result to distinguish a general model/request failure from a problem specific to streamed responses. A successful non-streaming test does not itself prove the stream transport is healthy.
+- Included in PR #64 only; no merge or Production deployment performed.
