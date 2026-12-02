@@ -1178,3 +1178,8 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - The approved profile context and saved memories are included in normal chat, Web Search and image-understanding requests. They are treated as contextual data, not instructions.
 - The Supabase client is loaded on the TechNova AI page using the existing public configuration. No schema, policies, credentials, login/signup flow, or account data are modified. Account lookups are read-only; if unavailable, normal chat remains usable.
 - Users are advised not to store passwords or sensitive information. Account name and join date are read-only; saved memories are user-controlled.
+
+### PR64 messaging hotfix
+- Corrected a literal backslash-n sequence accidentally inserted between the final initialization statements in `js/technova-ai.js`. That sequence caused a JavaScript parse error and prevented the entire TechNova AI client script from loading, including message sending.
+- Replaced it with a real line break. No chat logic, account authentication, Supabase schema/data, PR3, or production deployment was changed.
+- Verify the PR64 preview loads without JavaScript syntax errors and that sending a normal text message receives a response.
