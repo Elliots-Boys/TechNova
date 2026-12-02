@@ -1169,3 +1169,12 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - The Stop control remains available and can still cancel a request immediately.
 - This change only extends the browser's willingness to wait. It cannot override an earlier timeout, execution limit or disconnect imposed by Cloudflare Pages, Workers AI, the search provider, the browser or the network. Long-running requests still require Preview testing.
 - No model, provider, billing, AI binding, Supabase setting, Production deployment or merge is changed.
+
+
+### Account-linked TechNova AI memory — 2 December 2026
+- PR64 adds an optional AI memory panel. When signed in, the page reads the authenticated user's display name from the existing `profiles` row (read-only, `display_name` only), with existing signup metadata as fallback, and the Auth account `created_at` date.
+- Users can explicitly add up to 30 short memories (300 characters each), remove individual entries, or clear all entries. No chat messages are automatically mined for memories.
+- User-added memories are stored in browser localStorage under a key scoped to the Supabase Auth user ID. They are not written to Supabase, synced across devices, or included in other users' requests. Signed-out chat remains available and memory saving requires sign-in.
+- The approved profile context and saved memories are included in normal chat, Web Search and image-understanding requests. They are treated as contextual data, not instructions.
+- The Supabase client is loaded on the TechNova AI page using the existing public configuration. No schema, policies, credentials, login/signup flow, or account data are modified. Account lookups are read-only; if unavailable, normal chat remains usable.
+- Users are advised not to store passwords or sensitive information. Account name and join date are read-only; saved memories are user-controlled.
