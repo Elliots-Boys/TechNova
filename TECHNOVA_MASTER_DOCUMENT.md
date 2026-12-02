@@ -1134,4 +1134,4 @@ PR4 is developed on branch `feature/technova-ai-projects-analysis-pr4`, based on
 - No merge or Production deployment is authorised by this PR.
 
 ### Pull request
-Draft PR to be created after static validation and Preview deployment.
+Pull request: [PR #64 — Add project workspaces and data analysis to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/64). Status: open draft against `main`; no merge or Production deployment.
