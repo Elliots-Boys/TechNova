@@ -55,11 +55,14 @@
     messages = messages.slice(-MAX_HISTORY);
     addMessage('user', question);
     saveHistory();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
     try {
       const response = await fetch('/api/technova-ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages })
+        body: JSON.stringify({ messages }),
+        signal: controller.signal
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'The AI service could not complete that request.');
@@ -73,9 +76,13 @@
     } catch (error) {
       messages = messages.filter((item, index) => !(item.role === 'user' && index === messages.length - 1));
       saveHistory();
-      addMessage('assistant', error.message || 'Something went wrong. Please try again.');
+      const message = error.name === 'AbortError'
+        ? 'The AI took too long to respond. Please try again.'
+        : (error.message || 'Something went wrong. Please try again.');
+      addMessage('assistant', message);
       status.textContent = 'Your message could not be completed.';
     } finally {
+      clearTimeout(timeoutId);
       busy = false;
       send.disabled = false;
       input.disabled = false;
