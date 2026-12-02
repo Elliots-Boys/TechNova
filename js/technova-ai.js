@@ -190,8 +190,14 @@
       const trimmed=line.trim();if(!trimmed.startsWith('data:'))return;
       const data=trimmed.slice(5).trim();if(!data||data==='[DONE]')return;
       let item;try{item=JSON.parse(data)}catch(_){return}
-      if(item.error)throw Error('The AI stream reported an error.');
-      if(typeof item.response==='string'){full+=item.response;onText(full)}
+      if(item.error)throw Error(typeof item.error==='string'?item.error:'The AI stream reported an error.');
+      // Workers AI chat-completion streams use choices[0].delta.content.
+      // Keep response support for older Workers AI text-generation streams.
+      const choice=item.choices?.[0];
+      const chunk=typeof item.response==='string'?item.response:
+        typeof choice?.delta?.content==='string'?choice.delta.content:
+        typeof choice?.message?.content==='string'?choice.message.content:'';
+      if(chunk){full+=chunk;onText(full)}
     };
     while(true){
       const result=await reader.read();if(result.done)break;
