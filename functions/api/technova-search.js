@@ -1,5 +1,5 @@
 const MODEL='@cf/zai-org/glm-4.7-flash';
-const MAX_BODY=52000, MAX_MESSAGES=12;
+const MAX_BODY=120000, MAX_MESSAGES=8;
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}})}
 function sameOrigin(request){const origin=request.headers.get('Origin'),url=new URL(request.url);if(origin){try{if(new URL(origin).origin!==url.origin)return false}catch(_){return false}}return request.headers.get('sec-fetch-site')!=='cross-site'}
 function safeUrl(value){try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:null}catch(_){return null}}
@@ -12,8 +12,8 @@ export async function onRequestPost({request,env}){
  if(!body||!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>MAX_MESSAGES)return json({error:'Send between 1 and 12 chat messages.'},400);
  const query=typeof body.query==='string'?body.query.trim():'';if(!query||query.length>1024)return json({error:'Enter a search question of up to 1,024 characters.'},400);
  const messages=[];let total=0;
- for(const item of body.messages){if(!item||!['user','assistant'].includes(item.role)||typeof item.content!=='string')return json({error:'A chat message has an invalid format.'},400);const content=item.content.trim();if(!content||content.length>9000)return json({error:'A message is empty or too large.'},400);total+=content.length;messages.push({role:item.role,content})}
- if(messages.at(-1).role!=='user'||total>42000)return json({error:'The conversation is too large for web search.'},413);
+ for(const item of body.messages){if(!item||!['user','assistant'].includes(item.role)||typeof item.content!=='string')return json({error:'A chat message has an invalid format.'},400);const content=item.content.trim();if(!content||content.length>50000)return json({error:'A message is empty or too large.'},400);total+=content.length;messages.push({role:item.role,content})}
+ if(messages.at(-1).role!=='user'||total>100000)return json({error:'The conversation is too large for web search.'},413);
  try{
   const searchResponse=await env.AI.websearch({gatewayId:'default',query,provider:'ceramic',limit:5});
   if(!searchResponse||!searchResponse.ok){const status=searchResponse?.status||502;return json({error:status===402||status===403?'Web search needs AI Gateway credits or a provider key. Search may incur charges; check your Cloudflare AI Gateway billing before enabling it.':'The web search provider is temporarily unavailable.'},status===402||status===403?503:502)}
