@@ -50,7 +50,7 @@
   }
   function makeAction(label,fn){
     const button=document.createElement('button');button.type='button';button.textContent=label;
-    button.addEventListener('click',fn);return button;
+    button.addEventListener('click',()=>fn(button));return button;
   }
   function copyText(text,button){
     const value=String(text||'');
@@ -200,7 +200,7 @@
       const response=await fetch('/api/technova-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,stream:true}),signal:controller.signal});
       if(!response.ok){const error=await response.json().catch(()=>({}));throw Error(error.error||'The AI service could not complete that request.')}
       if(!response.body)throw Error('Streaming is not available in this browser.');
-      reply=await readStream(response,text=>{renderMarkdown(bubble,text);chat.scrollTop=chat.scrollHeight});
+      reply=await readStream(response,text=>{reply=text;renderMarkdown(bubble,text);chat.scrollTop=chat.scrollHeight});
       if(!reply.trim())throw Error('The AI returned an empty response.');
       c.messages.push({role:'assistant',content:reply.trim().slice(0,18000)});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
     }catch(error){
