@@ -30,3 +30,11 @@
 - [ ] Search remains opt-in; no new AI Gateway calls are made by the data preview alone.
 - [ ] Check mobile layout, keyboard access, screen-reader labels and popup handling.
 - [ ] Confirm no Supabase changes or production deployment.
+
+
+## Preview-only AI diagnostics
+- [ ] On a Cloudflare Pages Preview deployment, confirm the **Test AI (non-streaming)** button appears.
+- [ ] Run the test and record whether it succeeds, the response time and returned short test response.
+- [ ] If non-streaming succeeds but normal chat streaming still stalls, investigate the streaming transport/model stream separately.
+- [ ] Confirm the diagnostic button is hidden on the Production hostname and the API rejects the diagnostic mode there.
+- [ ] Confirm the diagnostic does not add a conversation message, enable Web Search, or change account settings.
