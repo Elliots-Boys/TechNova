@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
     if (Array.isArray(saved)) {
-      history = saved.filter(item => item && ['user','model'].includes(item.role) && typeof item.text === 'string').slice(-maxHistory);
+      history = saved.filter(item => item && ['user','model'].includes(item.role) && typeof item.text === 'string').slice(-maxHistory);\n      if (history[0]?.role === 'model') history.shift();
     }
   } catch (_) { history = []; }
   render();
