@@ -1099,3 +1099,39 @@ Combines the third and fourth agreed feature groups into the second of four plan
 ### Pull request
 
 [PR #61 — Add web search and image understanding to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/61). Status: open draft; not merged or intentionally deployed to Production.
+
+
+## 37. TechNova AI projects, data analysis and exports (PR 4)
+
+PR4 is developed on branch `feature/technova-ai-projects-analysis-pr4`, based on `main`. It does not depend on PR3. PR2 is already merged into main, so existing web search and image understanding remain part of the baseline.
+
+### Features
+- Adds browser-local project workspaces with create, rename, delete and project switching.
+- Conversations are assigned to the selected project; older conversations without a project are migrated logically to General.
+- Deleting a project moves its conversations into General rather than deleting their history.
+- Adds CSV and JSON dataset upload (4 MB cap, up to 500 rows for analysis, up to 20 columns for JSON).
+- Displays dataset row/column counts and a selectable numeric-column bar chart.
+- Adds an explicit action to send dataset content to TechNova AI for analysis. Dataset content is treated as untrusted source material.
+- Adds project transcript exports to TXT and DOCX. PDF export uses the browser print dialog; the user chooses Save as PDF.
+- Adds SVG chart export.
+
+### Storage, privacy and limits
+- Projects and conversation metadata remain in the current browser's local storage; they are not synced across devices or stored in Supabase.
+- Uploaded datasets are held in page memory until cleared or the page is refreshed; they are sent to the AI endpoint only when the user explicitly chooses AI analysis.
+- CSV/JSON preview and chart rendering run locally in the browser.
+- No API keys, provider credentials, paid data service, Supabase schema, RLS, Storage, Edge Function or Production setting changes are included.
+- AI analysis remains subject to existing Workers AI request limits and available account allocation.
+
+### Files
+- `pages/technova-ai.html`
+- `js/technova-ai.js`
+- `docs/technova-ai-pr4-qa.md`
+- `TECHNOVA_MASTER_DOCUMENT.md`
+
+### Validation
+- Cloudflare Preview build and manual browser tests are required before considering this PR ready.
+- Manual QA checklist: `docs/technova-ai-pr4-qa.md`.
+- No merge or Production deployment is authorised by this PR.
+
+### Pull request
+Draft PR to be created after static validation and Preview deployment.
