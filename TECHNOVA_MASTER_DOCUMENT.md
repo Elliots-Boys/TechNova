@@ -197,8 +197,7 @@ The user explicitly decided:
 **Capability wording:** Deterministic tools, templates, curated knowledge-bank answers, text substitutions, local calculations and external public-data lookups are not the same thing as generative AI. Describe each feature honestly.
 
 ### 7.5 AI features introduced in earlier work
-PR #26 was recorded as merged by the user. Its features included:
-- Browser-local chat history.
+PR #26 was recorded as merged by the user. Its features included:- Browser-local chat history.
 - New chat and history selection.
 - Clear history.
 - Helpful/not helpful feedback.
@@ -397,8 +396,7 @@ No Supabase schema, RLS policy, settings, Edge Function, production data or depl
 These instructions reflect the user's explicit preferences.
 
 1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
-3. **Separate branches and PRs.** Keep each feature isolated and reviewable.
-4. **User controls merging.** Create the PR; the user reviews and merges it.
+3. **Separate branches and PRs.** Keep each feature isolated and reviewable.4. **User controls merging.** Create the PR; the user reviews and merges it.
 5. **No production deployment without explicit permission.**
 6. **No Supabase/backend changes without separate explicit approval.**
 7. **Dashboard work is separately scoped.** The personal dashboard is first; the admin dashboard follows in its own PR after review/merge.
@@ -597,8 +595,7 @@ Scope:
 - Add administrator quick links to existing admin pages only after the existing role check succeeds. The admin panel is deliberately excluded from ordinary widget visibility toggles so a non-admin cannot reveal it by changing Personalise settings.
 - Add Personalise toggles for the new member-facing widgets and a manual QA checklist.
 Files:
-- `pages/dashboard.html`
-- `js/dashboard-workspace.js`
+- `pages/dashboard.html`- `js/dashboard-workspace.js`
 - `js/dashboard.js` (dispatches the already-loaded, read-only user-scoped registration records to the calendar widget)
 - `docs/technova-dashboard-complete-workspace-pr44-qa.md`
 - `TECHNOVA_MASTER_DOCUMENT.md`
@@ -797,8 +794,7 @@ One integrated PR adds the following built-in Desktop applications and system fe
 3. **Whiteboard Studio:** pointer/touch drawing, sticky notes, local persistence and PNG export.4. **Document Studio:** lightweight rich-text editor, saved documents, HTML/TXT export and print-to-PDF.
 5. **Spreadsheet Studio:** editable grid, cell references, basic arithmetic, SUM/AVERAGE/MIN/MAX ranges, row/column expansion and CSV export.
 6. **API Studio:** browser-origin HTTP requests, JSON headers/body, response inspection and saved request collections; CORS restrictions apply.
-7. **Desktop Widgets:** local clock/calendar/task/quick-note widgets, hide/show and drag-to-reorder.
-8. **Control Centre:** appearance settings, reduced motion, local backup/restore, clear expansion data and optional cloud sync controls.
+7. **Desktop Widgets:** local clock/calendar/task/quick-note widgets, hide/show and drag-to-reorder.8. **Control Centre:** appearance settings, reduced motion, local backup/restore, clear expansion data and optional cloud sync controls.
 9. **Media Centre:** local audio/video library stored in IndexedDB and playback through browser-supported media elements.
 10. **Website Designer:** editable page sections, sandboxed preview and standalone HTML download; no hosting/deployment.
 11. **Mail Centre:** local draft manager plus optional Gmail inbox reading and plain-text sending through Google Identity Services. A Google OAuth Web Client ID is entered by the user and stored locally; access tokens remain in memory and are not synced to Supabase. No client secret is embedded. Gmail attachments are not supported.
@@ -965,3 +961,6 @@ A follow-up update to PR #59 addresses the initial Preview test that remained on
 - This is a Preview-only code change in PR #59. It does not merge the PR, deploy Production, change Supabase, or add a third-party provider.
 - A real response from the newly deployed Preview still needs to be confirmed. If Cloudflare's model service remains unreliable after this change, reassess provider options and their current age/terms and pricing requirements before switching.
 
+### Preview cache fix — 2 December 2026
+
+The first reliability update changed `js/technova-ai.js` but retained the same `?v=1` script URL in `pages/technova-ai.html`. Browsers could therefore reuse the previously cached JavaScript and miss the timeout/reasoning changes. The HTML now references `../js/technova-ai.js?v=2` to force browsers to fetch the updated script. This is included in PR #59 and the resulting Preview deployment must be tested. No Production deployment or merge was performed.
