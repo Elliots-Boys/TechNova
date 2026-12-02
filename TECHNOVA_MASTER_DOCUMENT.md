@@ -914,3 +914,56 @@ Pull request: [#56 — Document TechNova Gmail setup in README](https://github.c
 - After merge and deployment, submit `sitemap.xml` in Google Search Console. Google may take time to crawl and index listed URLs.
 
 Pull request: to be linked after creation. Status: open draft; not merged or deployed.
+
+
+---
+
+## 32. Separate Google Gemini AI experiment
+
+**Status:** Prepared on branch `feature/gemini-ai-separate-page` for review in a separate pull request. Not merged and not deployed to production.
+
+### Purpose and backup
+
+- Adds a standalone Gemini-powered assistant at `pages/gemini-ai.html`.
+- Keeps the existing `pages/ai-assistant.html`, `js/ai-assistant.js`, `js/ai-enhancements.js`, `js/ai-writing-studio.js` and `js/ai-quiz-generator.js` as the original TechNova AI backup. Their behaviour is not replaced.
+- Adds links from the homepage and original AI page to the separate Gemini experiment, plus a return link from Gemini to the original assistant.
+
+### Implementation
+
+- Adds `js/gemini-ai.js` for the independent chat UI and browser-local conversation history.
+- Adds `functions/api/gemini.js` as a same-origin Cloudflare Pages Function. It reads the encrypted `GEMINI_API_KEY` binding server-side and calls Google's Gemini Developer API using the `gemini-2.5-flash-lite` model.
+- Limits request history to 12 messages, individual messages to 4,000 characters and total request text to 16,000 characters. Rejects malformed and cross-origin requests and does not cache responses.
+- Adds `docs/gemini-ai-setup.md` with secret setup, free-tier caveats and a manual test checklist.
+- Does not use Supabase, alter existing AI logic, change database schema, or store the API key in browser code or Git.
+
+### Free-tier and privacy caveats
+
+- Google's published pricing currently lists free input/output access for `gemini-2.5-flash-lite` on the Gemini API Free Tier. Model availability and quotas can change; no paid model fallback is configured.
+- Google's Free Tier may use submitted content to improve its products. The Gemini page warns visitors not to send sensitive information.
+- The endpoint has request validation and size limits, but no durable per-user rate limiter or authentication. Review edge abuse protection before broad public use.
+
+### Cloudflare configuration observed during preparation
+
+- The Cloudflare Pages project is Git-connected to this repository, with `main` as its production branch and an empty build command/output directory (static root deployment).
+- The Production environment lists an encrypted `GEMINI_API_KEY` secret binding. Cloudflare does not reveal its value through the API, so its correctness cannot be verified.
+- The Preview environment currently has no environment variables listed. The owner must add the same encrypted `GEMINI_API_KEY` secret in Preview before testing the pull-request preview.
+- No Cloudflare settings or secrets were changed by this work.
+
+### Validation still required
+
+- JavaScript syntax and server function validation.
+- Confirm the Preview secret is configured and the Pages Function receives it.
+- Test a basic prompt, multi-turn context, free quota exhaustion, malformed requests, and cross-origin rejection.
+- Confirm the API key is absent from browser assets and responses.
+- Test responsive layout, keyboard access, and the original AI backup and its document/writing/quiz features.
+- Do not claim live browser or Gemini API testing until the PR preview has been deployed and tested.
+
+### Files
+
+- `pages/gemini-ai.html`
+- `js/gemini-ai.js`
+- `functions/api/gemini.js`
+- `docs/gemini-ai-setup.md`
+- `pages/ai-assistant.html` (link only; original scripts and logic unchanged)
+- `index.html` (Gemini discovery link)
+- `TECHNOVA_MASTER_DOCUMENT.md`
