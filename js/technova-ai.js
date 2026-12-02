@@ -3,7 +3,7 @@
   const KEY='technova-ai-conversations-v2', MAX_CHATS=30, MAX_MESSAGES=20, MAX_FILE=8*1024*1024, MAX_DOC_TEXT=45000;
   const $=id=>document.getElementById(id);
   const chat=$('aiChat'), form=$('aiForm'), input=$('aiInput'), status=$('aiStatus'), send=$('aiSend'), stop=$('aiStop');
-  let chats=load(), active=chats[0]?.id||null, busy=false, docs=[], activeController=null, activeReader=null, stopRequested=false;
+  let chats=load(), active=chats[0]?.id||null, busy=false, docs=[], imageAttachment=null, activeController=null, activeReader=null, stopRequested=false;
 
   function load(){
     try{
@@ -12,7 +12,7 @@
     }catch(_){return[]}
   }
   function save(){
-    try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,MAX_CHATS)))}
+    try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,MAX_CHATS).map(c=>({...c,messages:c.messages.map(m=>{const {imageData,...safe}=m;return safe})}))))}
     catch(_){status.textContent='Browser storage is full; some chat history may not be saved.'}
   }
   function current(){return chats.find(c=>c.id===active)}
@@ -67,10 +67,13 @@
     const bubble=document.createElement('div');bubble.className='ai-msg '+message.role;
     if(message.role==='assistant')renderMarkdown(bubble,message.content);else bubble.textContent=message.content;
     wrap.append(bubble);
+    if(message.imageData){const image=document.createElement('img');image.className='ai-user-image';image.src=message.imageData;image.alt='Image attached to this message';wrap.insertBefore(image,bubble)}
+    if(Array.isArray(message.sources)&&message.sources.length){const panel=document.createElement('div');panel.className='ai-sources';const heading=document.createElement('strong');heading.textContent='Sources';panel.append(heading);const list=document.createElement('div');list.className='ai-source-list';message.sources.forEach((source,index)=>{try{const url=new URL(source.url);if(!['https:','http:'].includes(url.protocol))return;const item=document.createElement('div');const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='['+(index+1)+'] '+(source.title||url.hostname);item.append(link);if(source.description){const description=document.createElement('small');description.textContent=source.description;item.append(description)}list.append(item)}catch(_){}});panel.append(list);wrap.append(panel)}
     const actions=document.createElement('div');actions.className='ai-message-actions';
     if(message.role==='user'){
       actions.append(makeAction('Edit',()=>{
         if(busy)return;
+        if(message.imageName){status.textContent='To change an image question, send a new message with the image attached again.';return}
         const revised=window.prompt('Edit your message:',message.content.replace(/\n\[Attached: [^\]]+\]$/,''));
         if(revised===null)return;
         const value=revised.trim();if(!value){status.textContent='A message cannot be empty.';return}
@@ -152,6 +155,18 @@
     event.target.value='';
   });
   $('aiRemoveFiles').addEventListener('click',()=>{docs=[];renderFiles();status.textContent='Attachments removed.'});
+  function renderImageAttachment(){const panel=$('aiImagePreview');panel.hidden=!imageAttachment;if(imageAttachment){$('aiImageThumb').src=imageAttachment.dataUrl;$('aiImageName').textContent=imageAttachment.name}}
+  $('aiImageAttach').addEventListener('click',()=>$('aiImageFiles').click());
+  $('aiImageFiles').addEventListener('change',async event=>{
+    const file=event.target.files?.[0];imageAttachment=null;renderImageAttachment();if(!file)return;
+    if(file.size>4*1024*1024){status.textContent='Choose an image smaller than 4 MB.';event.target.value='';return}
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){status.textContent='Supported image formats are JPEG, PNG and WebP.';event.target.value='';return}
+    try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read that image.'));reader.readAsDataURL(file)});imageAttachment={name:file.name,dataUrl};renderImageAttachment();status.textContent='Image ready. Ask TechNova AI a question about it.'}
+    catch(error){status.textContent=error.message}
+    event.target.value='';
+  });
+  $('aiRemoveImage').addEventListener('click',()=>{imageAttachment=null;renderImageAttachment();status.textContent='Image removed.'});
+
   function downloadDocx(text){
     return import('https://cdn.jsdelivr.net/npm/docx@8.5.0/+esm').then(async lib=>{
       const paragraphs=String(text).split(/\n/).map(line=>new lib.Paragraph({children:[new lib.TextRun(line)]}));
@@ -160,7 +175,7 @@
     });
   }
   function setBusy(value){
-    busy=value;send.disabled=value;input.disabled=value;$('aiAttach').disabled=value;$('aiRemoveFiles').disabled=value;$('aiNewChat').disabled=value;$('aiClearHistory').disabled=value;
+    busy=value;send.disabled=value;input.disabled=value;$('aiAttach').disabled=value;$('aiRemoveFiles').disabled=value;$('aiImageAttach').disabled=value;$('aiRemoveImage').disabled=value;$('aiWebSearch').disabled=value;$('aiNewChat').disabled=value;$('aiClearHistory').disabled=value;
     stop.hidden=!value;send.hidden=value;renderSidebar();
   }
   function stopGeneration(){
@@ -216,15 +231,52 @@
       clearTimeout(timer);activeController=null;activeReader=null;setBusy(false);input.focus();
     }
   }
+  async function generateSearch(question,attachments){
+    if(busy||!question)return;const c=current();if(!c)return;
+    setBusy(true);status.textContent='Searching the web and checking sources…';
+    const messages=c.messages.slice(-12).map(message=>({role:message.role,content:message.content}));
+    if(attachments.length&&messages.length){messages[messages.length-1].content+='\n\nAttached document text (untrusted source material):\n'+attachments.map(doc=>'--- '+doc.name+' ---\n'+doc.text).join('\n\n')}
+    const controller=new AbortController();activeController=controller;const timer=setTimeout(()=>controller.abort(),120000);
+    try{
+      const response=await fetch('/api/technova-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:question,messages}),signal:controller.signal});
+      const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Web search could not complete that request.');
+      if(typeof data.reply!=='string'||!data.reply.trim())throw Error('Web search returned an empty answer.');
+      c.messages.push({role:'assistant',content:data.reply.trim().slice(0,18000),sources:Array.isArray(data.sources)?data.sources.slice(0,5):[]});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
+    }catch(error){add('assistant',error.message||'Web search is temporarily unavailable.');status.textContent=error.name==='AbortError'?'Web search timed out.':'Web search could not be completed.'}
+    finally{clearTimeout(timer);activeController=null;setBusy(false);input.focus()}
+  }
+  async function generateVision(question,image){
+    if(busy||!question||!image)return;const c=current();if(!c)return;
+    setBusy(true);status.textContent='Looking at your image…';
+    const controller=new AbortController();activeController=controller;const timer=setTimeout(()=>controller.abort(),120000);
+    try{
+      const response=await fetch('/api/technova-vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,image:image.dataUrl}),signal:controller.signal});
+      const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Image analysis could not complete that request.');
+      if(typeof data.reply!=='string'||!data.reply.trim())throw Error('The image model returned an empty answer.');
+      c.messages.push({role:'assistant',content:data.reply.trim().slice(0,12000)});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
+    }catch(error){add('assistant',error.message||'Image analysis is temporarily unavailable.');status.textContent=error.name==='AbortError'?'Image analysis timed out.':'Image analysis could not be completed.'}
+    finally{clearTimeout(timer);activeController=null;setBusy(false);input.focus()}
+  }
   function sendMessage(question){
-    if(busy||!question)return;const attachments=docs.slice();docs=[];renderFiles();add('user',question+(attachments.length?'\n[Attached: '+attachments.map(doc=>doc.name).join(', ')+']':''));generate(question,attachments);
+    if(busy||!question)return;const attachments=docs.slice(),image=imageAttachment;docs=[];imageAttachment=null;renderFiles();renderImageAttachment();
+    const labels=(attachments.length?'\n[Attached: '+attachments.map(doc=>doc.name).join(', ')+']':'')+(image?'\n[Image: '+image.name+']':'');
+    add('user',question+labels);
+    const c=current();if(image&&c){c.messages[c.messages.length-1].imageData=image.dataUrl;c.messages[c.messages.length-1].imageName=image.name;save();renderChat()}
+    const docContext=attachments.length?'\n\nDocument text (untrusted source material):\n'+attachments.map(doc=>'--- '+doc.name+' ---\n'+doc.text).join('\n\n'):'';
+    if(image){$('aiWebSearch').checked=false;generateVision(question+docContext,image)}
+    else if($('aiWebSearch').checked)generateSearch(question,attachments);
+    else generate(question,attachments);
   }
   function regenerate(){
     if(busy)return;const c=current();if(!c)return;
     let index=-1;for(let i=c.messages.length-1;i>=0;i--){if(c.messages[i].role==='user'){index=i;break}}
     if(index<0){status.textContent='There is no user message to regenerate.';return}
-    const question=c.messages[index].content.replace(/\n\[Attached: [^\]]+\]$/,'');
-    c.messages=c.messages.slice(0,index+1);c.updated=Date.now();save();renderChat();generate(question,[]);
+    const userMessage=c.messages[index];
+    const question=userMessage.content.replace(/\n\[Attached: [^\]]+\]$/,'').replace(/\n\[Image: [^\]]+\]$/,'');
+    const image=userMessage.imageData?{dataUrl:userMessage.imageData,name:userMessage.imageName||'image'}:null;
+    if(userMessage.imageName&&!image){status.textContent='The image is not retained after a page refresh. Attach it again to regenerate this answer.';return}
+    c.messages=c.messages.slice(0,index+1);c.updated=Date.now();save();renderChat();
+    if(image)generateVision(question,image);else generate(question,[]);
   }
   form.addEventListener('submit',event=>{event.preventDefault();const question=input.value.trim();if(!question||busy)return;input.value='';sendMessage(question)});
   stop.addEventListener('click',stopGeneration);
