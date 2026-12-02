@@ -321,7 +321,7 @@
   });
   function projectTranscript(){
     const project=projects.find(p=>p.id===activeProject);const selected=chats.filter(c=>(c.projectId||'general')===activeProject).sort((a,b)=>a.updated-b.updated);
-    return '# '+(project?.name||'TechNova project')+'\\nExported from TechNova AI\\n\\n'+selected.map(c=>'## '+(c.title||'Conversation')+'\\n'+c.messages.map(m=>(m.role==='user'?'You':'TechNova AI')+':\\n'+m.content).join('\\n\\n')).join('\\n\\n---\\n\\n');
+    return '# '+(project?.name||'TechNova project')+'\nExported from TechNova AI\n\n'+selected.map(c=>'## '+(c.title||'Conversation')+'\n'+c.messages.map(m=>(m.role==='user'?'You':'TechNova AI')+':\n'+m.content).join('\n\n')).join('\n\n---\n\n');
   }
   function downloadTextFile(name,text,mime){
     const blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -336,9 +336,9 @@
   });
   function parseCsv(text){
     const rows=[];let row=[],cell='',quoted=false;
-    for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===','&&!quoted){row.push(cell);cell=''}else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&next==='\\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}else cell+=ch}
+    for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===','&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&next==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}else cell+=ch}
     row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(rows.length<2)throw Error('The CSV needs a header row and at least one data row.');
-    const headers=rows[0].map((v,i)=>(v.trim()||'Column '+(i+1)).slice(0,80));return rows.slice(1,501).map(values=>Object.fromEntries(headers.map((h,i)=>[h,(values[i]||'').trim()])));
+    const headers=rows[0].slice(0,20).map((v,i)=>(v.trim()||'Column '+(i+1)).slice(0,80));return rows.slice(1,501).map(values=>Object.fromEntries(headers.map((h,i)=>[h,(values[i]||'').trim()])));
   }
   function renderDataset(){
     const metric=$('aiDataMetric'),summary=$('aiDataSummary'),chart=$('aiDataChart');summary.replaceChildren();chart.replaceChildren();chartSvg=null;
