@@ -1060,4 +1060,4 @@ Privacy and limitations:
 - No Supabase schema, settings, tables, RLS policies, Edge Functions, account sync, external paid voice provider, or Production deployment changes are included.
 - Manual microphone, speech output, persistence, privacy and regression QA remain required.
 
-Status: Draft PR to be opened after static validation and Preview verification. No merge or Production deployment is authorised.
+Pull request: [#62 — Add voice and personalisation to TechNova AI](https://github.com/Elliots-Boys/TechNova/pull/62). Draft and open against `main`. No merge or Production deployment is authorised.
