@@ -1141,3 +1141,8 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Normal chat requests have a 120-second safety timeout. Previously, the frontend treated every `AbortError` as a user-requested stop, so an automatic timeout incorrectly displayed “Response stopped.”
 - The frontend now distinguishes a user clicking Stop from the automatic timeout and displays an explicit timeout message, including that no stop action was taken.
 - This corrects the misleading status and makes the failure diagnosable; it does not by itself prove whether a slow response is caused by model inference, capacity, or stream delivery. Manual Preview retesting is still required.
+
+
+### Chat timeout phase diagnostics
+- The normal chat timeout message now identifies whether the browser was still waiting for the API response to start or had already received response headers and was waiting for streamed AI content.
+- This distinguishes a delayed Workers AI invocation from a stalled response stream during Preview testing. It does not send conversation contents to logs or add external telemetry.
