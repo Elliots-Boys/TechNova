@@ -396,7 +396,9 @@ No Supabase schema, RLS policy, settings, Edge Function, production data or depl
 
 
 These instructions reflect the user's explicit preferences.
-1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
+
+1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.
+2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
 3. **Separate branches and PRs.** Keep each feature isolated and reviewable.
 4. **User controls merging.** Create the PR; the user reviews and merges it.
 5. **No production deployment without explicit permission.**
@@ -514,8 +516,10 @@ Planned/implemented scope on branch `feature/technova-personal-dashboard-command
 - Retain read-only, authenticated-user-scoped registration and saved-event counts, event previews and the existing admin role lookup.
 - Keep the normal website pages, their routes, and the admin dashboard implementation unchanged.
 
-Privacy/technical boundaries:- Pins, recent dashboard links, widget visibility and the quick note are stored in the current browser only; they are not synced to Supabase or another device.
-- No new backend writes, schema/RLS changes, settings changes, Edge Functions, credentials, or external services.- No production deployment. Browser/device QA remains required.
+Privacy/technical boundaries:
+- Pins, recent dashboard links, widget visibility and the quick note are stored in the current browser only; they are not synced to Supabase or another device.
+- No new backend writes, schema/RLS changes, settings changes, Edge Functions, credentials, or external services.
+- No production deployment. Browser/device QA remains required.
 
 Pull request: [#40 — Turn the personal dashboard into a TechNova command centre](https://github.com/Elliots-Boys/TechNova/pull/40). It was merged into `main` on 25 November 2026 (verified via GitHub). Browser/device and signed-in account QA remain outstanding; no production deployment was performed.
 
@@ -752,9 +756,11 @@ Features:
 - Reload and start-page controls, TechNova quick links, bookmark current page, bookmark list and removable bookmarks.
 - Browser-local history list and clear-history action.
 - Optional “Don't save local history” session toggle. This suppresses TechNova Browser's own history writes for the current session; it does not make network activity anonymous, clear website cookies, or prevent websites/network providers from observing connections.
-- Open current page externally for websites that refuse iframe embedding.- Responsive controls and styles aligned with Desktop themes.
+- Open current page externally for websites that refuse iframe embedding.
+- Responsive controls and styles aligned with Desktop themes.
 
-Security, privacy and limitations:- Embedded pages run in a sandboxed cross-origin iframe without `allow-same-origin`; forms, scripts, popups and downloads are permitted where the embedded site supports them. This is a compatibility/security trade-off, not a full browser isolation boundary.
+Security, privacy and limitations:
+- Embedded pages run in a sandboxed cross-origin iframe without `allow-same-origin`; forms, scripts, popups and downloads are permitted where the embedded site supports them. This is a compatibility/security trade-off, not a full browser isolation boundary.
 - Websites can block embedding with CSP `frame-ancestors` or `X-Frame-Options`; some sites may also require browser features that a sandboxed iframe does not provide. Those sites must be opened in the user's normal browser.
 - Back/forward tracks URLs submitted through the TechNova Browser address bar. Navigation performed internally by a cross-origin website cannot reliably be read or added to TechNova's address history.
 - Downloads started by an embedded third-party page are handled by the normal browser and cannot be comprehensively listed or controlled by this app.
@@ -913,7 +919,7 @@ Pull request: to be linked after creation. Status: open draft; not merged or dep
 
 ## 32. Separate generative TechNova AI using Cloudflare Workers AI
 
-**Status:** New draft PR on branch `feature/cloudflare-workers-ai-assistant`; not merged and not deployed. The previous Gemini branch was deleted by the user, so this implementation is rebuilt from the current `main` branch using Cloudflare Workers AI.
+**Status:** Open draft PR [#59](https://github.com/Elliots-Boys/TechNova/pull/59); not merged and not deployed. The previous Gemini branch was deleted by the user, so this implementation is rebuilt from the current `main` branch using Cloudflare Workers AI.
 
 ### Scope and architecture
 
@@ -935,3 +941,19 @@ Cloudflare documents a 10,000-Neuron daily free allocation on Workers Free, subj
 
 - No Gemini, Groq, OpenAI or other third-party provider key is required or embedded.
 - Messages are sent to Cloudflare Workers AI through the same-origin Pages Function.
+- The Function validates origin, content type, message roles, message count, per-message length and total request size.
+- The browser displays model responses as text rather than trusting model-provided HTML.
+- Visitors are warned not to submit passwords, private keys or sensitive personal information.
+- No durable per-user rate limiter is included; Cloudflare rate limiting/abuse monitoring should be considered before broad public promotion.
+- No Supabase schema, RLS, settings, Edge Functions, credentials or production data are changed.
+
+### Validation status
+
+- Repository changes are isolated to the new assistant, its entry link, documentation and this master document.
+- Real Workers AI response testing requires the Preview binding and a successful Preview deployment; this has not yet been verified.
+- Manual browser, responsive, keyboard and screen-reader QA remains outstanding.
+- No production deployment is performed or authorised by this PR.
+
+### Pull request
+
+[PR #59 — Add separate Cloudflare Workers AI assistant](https://github.com/Elliots-Boys/TechNova/pull/59). Status: open draft; not merged or deployed.
