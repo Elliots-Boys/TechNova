@@ -23,9 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const escaped = escapeHtml(value);
     return escaped
       .replace(new RegExp(tick + '([^' + tick + ']+)' + tick, 'g'), '<code class="gemini-inline-code">$1</code>')
-      .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>')
-      .replace(/\\*([^*]+)\\*/g, '<em>$1</em>')
-      .replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
         '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   };
 
