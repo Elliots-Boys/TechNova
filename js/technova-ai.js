@@ -259,7 +259,7 @@
     finally{clearTimeout(timer);activeController=null;setBusy(false);input.focus()}
   }
   function sendMessage(question){
-    if(busy||!question)return;const attachments=docs.slice(),image=imageAttachment;docs=[];imageAttachment=null;renderFiles();renderImageAttachment();
+    if(busy||!question)return;if(imageAttachment&&docs.length){status.textContent='Send an image and documents in separate messages for now. Your attachments have been kept.';return}if(imageAttachment&&question.length>2000){status.textContent='Image questions are limited to 2,000 characters.';return}const attachments=docs.slice(),image=imageAttachment;docs=[];imageAttachment=null;renderFiles();renderImageAttachment();
     const labels=(attachments.length?'\n[Attached: '+attachments.map(doc=>doc.name).join(', ')+']':'')+(image?'\n[Image: '+image.name+']':'');
     add('user',question+labels);
     const c=current();if(image&&c){c.messages[c.messages.length-1].imageData=image.dataUrl;c.messages[c.messages.length-1].imageName=image.name;save();renderChat()}
@@ -286,7 +286,7 @@
   $('aiNewChat').addEventListener('click',makeChat);
   $('aiClearHistory').addEventListener('click',()=>{
     if(busy||!confirm('Delete all saved conversations from this browser?'))return;
-    chats=[];active=null;save();renderAll();status.textContent='All saved conversations cleared.';
+    chats=[];active=null;docs=[];imageAttachment=null;save();renderAll();status.textContent='All saved conversations cleared.';
   });
   if(!chats.length)makeChat();else renderAll();
 })();
