@@ -71,7 +71,7 @@
     if(message.role==='user'){
       actions.append(makeAction('Edit',()=>{
         if(busy)return;
-        const revised=window.prompt('Edit your message:',message.content.replace(/\\n\\[Attached: [^\\]]+\\]$/,''));
+        const revised=window.prompt('Edit your message:',message.content.replace(/\n\[Attached: [^\]]+\]$/,''));
         if(revised===null)return;
         const value=revised.trim();if(!value){status.textContent='A message cannot be empty.';return}
         const c=current();if(!c)return;
