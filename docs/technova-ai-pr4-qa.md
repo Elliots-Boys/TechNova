@@ -46,3 +46,15 @@
 - [ ] Confirm Web Search and image-understanding requests use the same 10-minute browser timeout.
 - [ ] Confirm the Stop button still cancels an active request immediately.
 - [ ] Remember: this is the browser-side timeout; it cannot override any earlier timeout imposed by Cloudflare or the upstream AI service.
+
+
+## Account-linked AI memory
+- [ ] Open TechNova AI while signed out: chat still works; the memory panel asks the visitor to sign in and does not save account memories.
+- [ ] Sign in with an existing TechNova account: the panel shows the profile display name (falling back to signup metadata) and account creation date.
+- [ ] Save a harmless preference in the memory panel; confirm it appears in the list and is included in a normal AI chat request.
+- [ ] Confirm the same saved memory is included in Web Search and image-understanding requests.
+- [ ] Remove one memory and clear all memories; confirm removed details are no longer included in later requests.
+- [ ] Sign out and sign into a different account on the same browser; confirm memories are isolated by Supabase user ID.
+- [ ] Confirm no Supabase schema, profile write, authentication flow, password, email address, or conversation auto-memory changes were introduced.
+- [ ] Confirm chat still works if the Supabase CDN, auth lookup or profiles lookup is unavailable.
+- Privacy: account name and signup date are read-only context; user-added memories are explicit, editable, browser-local and not stored in Supabase. Avoid saving sensitive information.
