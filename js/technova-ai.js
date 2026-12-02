@@ -71,7 +71,7 @@
     if(message.role==='user'){
       actions.append(makeAction('Edit',()=>{
         if(busy)return;
-        const revised=window.prompt('Edit your message:',message.content);
+        const revised=window.prompt('Edit your message:',message.content.replace(/\\n\\[Attached: [^\\]]+\\]$/,''));
         if(revised===null)return;
         const value=revised.trim();if(!value){status.textContent='A message cannot be empty.';return}
         const c=current();if(!c)return;
@@ -160,7 +160,7 @@
     });
   }
   function setBusy(value){
-    busy=value;send.disabled=value;input.disabled=value;$('aiAttach').disabled=value;$('aiRemoveFiles').disabled=value;
+    busy=value;send.disabled=value;input.disabled=value;$('aiAttach').disabled=value;$('aiRemoveFiles').disabled=value;$('aiNewChat').disabled=value;$('aiClearHistory').disabled=value;
     stop.hidden=!value;send.hidden=value;renderSidebar();
   }
   function stopGeneration(){
