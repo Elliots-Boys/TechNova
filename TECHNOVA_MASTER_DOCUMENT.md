@@ -396,7 +396,6 @@ No Supabase schema, RLS policy, settings, Edge Function, production data or depl
 
 
 These instructions reflect the user's explicit preferences.
-
 1. **Inspect first.** Check the current repository, target files, current branch/base and related features before editing.
 2. **One feature at a time.** Finish the current PR review/merge cycle before starting the next roadmap feature, unless the user explicitly approves a different approach.
 3. **Separate branches and PRs.** Keep each feature isolated and reviewable.
@@ -516,8 +515,7 @@ Planned/implemented scope on branch `feature/technova-personal-dashboard-command
 - Retain read-only, authenticated-user-scoped registration and saved-event counts, event previews and the existing admin role lookup.
 - Keep the normal website pages, their routes, and the admin dashboard implementation unchanged.
 
-Privacy/technical boundaries:
-- Pins, recent dashboard links, widget visibility and the quick note are stored in the current browser only; they are not synced to Supabase or another device.
+Privacy/technical boundaries:- Pins, recent dashboard links, widget visibility and the quick note are stored in the current browser only; they are not synced to Supabase or another device.
 - No new backend writes, schema/RLS changes, settings changes, Edge Functions, credentials, or external services.
 - No production deployment. Browser/device QA remains required.
 
@@ -756,8 +754,7 @@ Features:
 - Reload and start-page controls, TechNova quick links, bookmark current page, bookmark list and removable bookmarks.
 - Browser-local history list and clear-history action.
 - Optional “Don't save local history” session toggle. This suppresses TechNova Browser's own history writes for the current session; it does not make network activity anonymous, clear website cookies, or prevent websites/network providers from observing connections.
-- Open current page externally for websites that refuse iframe embedding.
-- Responsive controls and styles aligned with Desktop themes.
+- Open current page externally for websites that refuse iframe embedding.- Responsive controls and styles aligned with Desktop themes.
 
 Security, privacy and limitations:
 - Embedded pages run in a sandboxed cross-origin iframe without `allow-same-origin`; forms, scripts, popups and downloads are permitted where the embedded site supports them. This is a compatibility/security trade-off, not a full browser isolation boundary.
@@ -914,3 +911,46 @@ Pull request: [#56 — Document TechNova Gmail setup in README](https://github.c
 - After merge and deployment, submit `sitemap.xml` in Google Search Console. Google may take time to crawl and index listed URLs.
 
 Pull request: to be linked after creation. Status: open draft; not merged or deployed.
+
+---
+
+## 32. Separate generative TechNova AI using Cloudflare Workers AI
+
+**Status:** New draft PR on branch `feature/cloudflare-workers-ai-assistant`; not merged and not deployed. The previous Gemini branch was deleted by the user, so this implementation is rebuilt from the current `main` branch using Cloudflare Workers AI.
+
+### Scope and architecture
+
+- Adds a separate generative chat page at `pages/technova-ai.html`.
+- Adds `js/technova-ai.js` for chat interaction, prompt suggestions and browser-local conversation history.
+- Adds `functions/api/technova-ai.js` as a same-origin Cloudflare Pages Function that calls the Cloudflare Workers AI binding named `AI`.
+- Uses model `@cf/zai-org/glm-4.7-flash`, currently listed by Cloudflare as available on the Workers Free plan.
+- Adds a link from the existing `pages/ai-assistant.html` to the new page. The original assistant scripts and existing tools are retained.
+- Keeps chat history in the visitor's browser local storage; it is not written to Supabase.
+- Adds setup and QA documentation in `docs/technova-ai-setup.md` and `docs/technova-ai-qa.md`.
+
+### Cloudflare configuration required
+
+The owner must add a Workers AI binding named `AI` to the **Preview** environment of the `technova` Pages project, then trigger a new Preview deployment. The setup guide contains the steps. The Production environment is deliberately not configured by this change. When/if the feature is approved for release, Production binding configuration can be considered separately.
+
+Cloudflare documents a 10,000-Neuron daily free allocation on Workers Free, subject to model availability and service limits. Exceeding the allowance can cause requests to fail until the daily reset. Some other models require paid billing; the selected model is documented as available on the Free plan. Verify current pricing/model availability before public promotion.
+
+### Privacy and safety
+
+- No Gemini, Groq, OpenAI or other third-party provider key is required or embedded.
+- Messages are sent to Cloudflare Workers AI through the same-origin Pages Function.
+- The Function validates origin, content type, message roles, message count, per-message length and total request size.
+- The browser displays model responses as text rather than trusting model-provided HTML.
+- Visitors are warned not to submit passwords, private keys or sensitive personal information.
+- No durable per-user rate limiter is included; Cloudflare rate limiting/abuse monitoring should be considered before broad public promotion.
+- No Supabase schema, RLS, settings, Edge Functions, credentials or production data are changed.
+
+### Validation status
+
+- Repository changes are isolated to the new assistant, its entry link, documentation and this master document.
+- Real Workers AI response testing requires the Preview binding and a successful Preview deployment; this has not yet been verified.
+- Manual browser, responsive, keyboard and screen-reader QA remains outstanding.
+- No production deployment is performed or authorised by this PR.
+
+### Pull request
+
+PR link to be added after creation. Status: draft; not merged or deployed.
