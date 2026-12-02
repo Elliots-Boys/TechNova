@@ -19,7 +19,7 @@
   function makeChat(){
     if(busy)return;
     const c={id:crypto.randomUUID(),title:'New chat',messages:[],updated:Date.now(),pinned:false};
-    chats.unshift(c);active=c.id;chats=chats.slice(0,MAX_CHATS);docs=[];save();renderAll();input.focus();
+    chats.unshift(c);active=c.id;chats=chats.slice(0,MAX_CHATS);docs=[];imageAttachment=null;save();renderAll();input.focus();
   }
   function titleFrom(text){const value=String(text).replace(/\s+/g,' ').trim();return value.slice(0,42)+(value.length>42?'…':'')}
   function add(role,content){
@@ -105,7 +105,7 @@
   function createHistoryRow(c){
     const wrap=document.createElement('div');wrap.className='ai-history-row'+(c.id===active?' active':'');
     const open=document.createElement('button');open.type='button';open.className='ai-history-item';open.textContent=c.title||'New chat';open.title=c.title||'New chat';open.disabled=busy;
-    open.addEventListener('click',()=>{if(busy)return;active=c.id;docs=[];renderAll()});
+    open.addEventListener('click',()=>{if(busy)return;active=c.id;docs=[];imageAttachment=null;renderAll()});
     const pin=document.createElement('button');pin.type='button';pin.className='ai-history-action';pin.textContent=c.pinned?'★':'☆';pin.title=c.pinned?'Unpin conversation':'Pin conversation';pin.setAttribute('aria-label',pin.title);pin.setAttribute('aria-pressed',String(!!c.pinned));pin.disabled=busy;
     pin.addEventListener('click',()=>{if(busy)return;c.pinned=!c.pinned;save();renderSidebar()});
     const rename=document.createElement('button');rename.type='button';rename.className='ai-history-action';rename.textContent='✎';rename.title='Rename conversation';rename.setAttribute('aria-label','Rename '+(c.title||'chat'));rename.disabled=busy;
@@ -124,7 +124,7 @@
     if(!matches.length){const empty=document.createElement('div');empty.className='ai-empty-search';empty.textContent=query?'No matching conversations.':'No conversations yet.';recent.append(empty)}
   }
   function renderFiles(){$('aiFileNames').textContent=docs.length?docs.map(d=>d.name).join(' · '):'No documents attached'}
-  function renderAll(){renderSidebar();renderChat();renderFiles()}
+  function renderAll(){renderSidebar();renderChat();renderFiles();renderImageAttachment()}
   async function extract(file){
     if(file.size>MAX_FILE)throw Error(file.name+' is larger than 8 MB.');
     const name=file.name.toLowerCase();
@@ -233,8 +233,9 @@
   }
   async function generateSearch(question,attachments){
     if(busy||!question)return;const c=current();if(!c)return;
-    setBusy(true);status.textContent='Searching the web and checking sources…';
-    const messages=c.messages.slice(-12).map(message=>({role:message.role,content:message.content}));
+    if(question.length>1024){status.textContent='Web search questions are limited to 1,024 characters.';return}
+    setBusy(true);stopRequested=false;status.textContent='Searching the web and checking sources…';
+    const messages=c.messages.slice(-8).map((message,index,array)=>({role:message.role,content:index===array.length-1?message.content:message.content.slice(-6000)}));
     if(attachments.length&&messages.length){messages[messages.length-1].content+='\n\nAttached document text (untrusted source material):\n'+attachments.map(doc=>'--- '+doc.name+' ---\n'+doc.text).join('\n\n')}
     const controller=new AbortController();activeController=controller;const timer=setTimeout(()=>controller.abort(),120000);
     try{
@@ -242,19 +243,19 @@
       const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Web search could not complete that request.');
       if(typeof data.reply!=='string'||!data.reply.trim())throw Error('Web search returned an empty answer.');
       c.messages.push({role:'assistant',content:data.reply.trim().slice(0,18000),sources:Array.isArray(data.sources)?data.sources.slice(0,5):[]});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
-    }catch(error){add('assistant',error.message||'Web search is temporarily unavailable.');status.textContent=error.name==='AbortError'?'Web search timed out.':'Web search could not be completed.'}
+    }catch(error){if(error.name==='AbortError'||stopRequested){status.textContent='Web search stopped.'}else{add('assistant',error.message||'Web search is temporarily unavailable.');status.textContent='Web search could not be completed.'}}
     finally{clearTimeout(timer);activeController=null;setBusy(false);input.focus()}
   }
   async function generateVision(question,image){
     if(busy||!question||!image)return;const c=current();if(!c)return;
-    setBusy(true);status.textContent='Looking at your image…';
+    setBusy(true);stopRequested=false;status.textContent='Looking at your image…';
     const controller=new AbortController();activeController=controller;const timer=setTimeout(()=>controller.abort(),120000);
     try{
       const response=await fetch('/api/technova-vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,image:image.dataUrl}),signal:controller.signal});
       const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Image analysis could not complete that request.');
       if(typeof data.reply!=='string'||!data.reply.trim())throw Error('The image model returned an empty answer.');
       c.messages.push({role:'assistant',content:data.reply.trim().slice(0,12000)});c.updated=Date.now();save();renderSidebar();renderChat();status.textContent='';
-    }catch(error){add('assistant',error.message||'Image analysis is temporarily unavailable.');status.textContent=error.name==='AbortError'?'Image analysis timed out.':'Image analysis could not be completed.'}
+    }catch(error){if(error.name==='AbortError'||stopRequested){status.textContent='Image analysis stopped.'}else{add('assistant',error.message||'Image analysis is temporarily unavailable.');status.textContent='Image analysis could not be completed.'}}
     finally{clearTimeout(timer);activeController=null;setBusy(false);input.focus()}
   }
   function sendMessage(question){
