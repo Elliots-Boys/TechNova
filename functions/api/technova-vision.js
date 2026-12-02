@@ -13,9 +13,21 @@ export async function onRequestPost({request,env}){
  if(!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))return json({error:'Supported image formats are JPEG, PNG and WebP.'},400);
  try{
   const result=await env.AI.run(MODEL,{task:'query',image,question});
-  const reply=result?.response||result?.answer||result?.description||result?.result;
-  if(typeof reply!=='string'||!reply.trim())return json({error:'The image model returned an unexpected response. Please try another image.'},502);
-  return json({reply:reply.trim().slice(0,12000)});
+  // Workers AI model responses can expose the generated text under different
+  // keys depending on the runtime/model adapter. Accept direct text and the
+  // documented Moondream "answer" field, including wrapped response objects.
+  function extractText(value,depth=0){
+   if(typeof value==='string')return value.trim();
+   if(!value||typeof value!=='object'||depth>3)return '';
+   if(Array.isArray(value)){for(const item of value){const text=extractText(item,depth+1);if(text)return text}return ''}
+   for(const key of ['answer','response','description','text','caption','output','generated_text','result','data','content']){
+    if(Object.prototype.hasOwnProperty.call(value,key)){const text=extractText(value[key],depth+1);if(text)return text}
+   }
+   return '';
+  }
+  const reply=extractText(result);
+  if(!reply)return json({error:'The image model did not return a readable answer. Try a smaller JPEG, PNG or WebP image, or try again shortly.'},502);
+  return json({reply:reply.slice(0,12000)});
  }catch(error){
   const message=String(error?.message||'');
   const safe=/limit|quota|neurons|billing|capacity|rate/i.test(message)?'The image-analysis model has reached a usage limit or is temporarily at capacity. Please try again later.':'Image understanding is temporarily unavailable. Please try again shortly.';
