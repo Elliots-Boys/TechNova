@@ -8,6 +8,8 @@ export async function onRequestPost({request,env}){
  if(!request.headers.get('content-type')?.toLowerCase().includes('application/json'))return json({error:'Send a JSON request.'},415);
  if(!env.AI||typeof env.AI.run!=='function')return json({error:'Workers AI binding AI is not configured for this environment.'},503);
  let body;try{const raw=await request.text();if(raw.length>70000)return json({error:'The request is too large. Reduce the document size or conversation history.'},413);body=JSON.parse(raw)}catch(_){return json({error:'The request body is not valid JSON.'},400)}
+ if(body?.diagnostic==='non-streaming-test'&&!/^[a-f0-9-]+\.technova-bmm\.pages\.dev$/i.test(url.hostname))return json({error:'Preview diagnostics are only available on a Cloudflare Pages preview deployment.'},404);
+ if(body?.diagnostic&&body.diagnostic!=='non-streaming-test')return json({error:'Unknown diagnostic mode.'},400);
  if(!body||!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>MAX_MESSAGES)return json({error:'Send between 1 and 20 chat messages.'},400);
  let total=0;const messages=[];for(const item of body.messages){if(!item||!['user','assistant'].includes(item.role)||typeof item.content!=='string')return json({error:'A chat message has an invalid format.'},400);const content=item.content.trim();if(!content||content.length>MAX_MESSAGE_CHARS)return json({error:'A message is empty or too large.'},400);total+=content.length;messages.push({role:item.role,content})}
  if(messages.at(-1).role!=='user'||total>MAX_TOTAL_CHARS)return json({error:'The conversation or attached documents are too large.'},413);
