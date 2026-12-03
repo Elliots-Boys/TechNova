@@ -36,3 +36,14 @@ The Worker URL and Supabase public project configuration are already defined in 
 - A failed delivery is marked as failed and can be retried on a later sign-in.
 - The API key exists only in Cloudflare Pages Function environment variables and the existing Worker secret. It is never sent to the browser.
 - No merge or Production deployment is performed by this PR.
+
+
+## Welcome email identity regression test
+
+- Sign up with a new email address while another TechNova account is already signed in in the same browser.
+- Confirm the new account using its confirmation email.
+- Verify that the welcome email is addressed only to the newly registered and confirmed account email.
+- Verify that no welcome email is sent to the previously signed-in account.
+- Verify that a normal visit or sign-in without the signup confirmation nonce does not call the welcome-email endpoint.
+- The signup nonce is generated per signup, stored in that new user's Auth user metadata, carried through the confirmation redirect, and checked against both the authenticated session metadata and server-verified Supabase user metadata.
+- Preview and Production use the same configured Supabase project unless explicitly configured otherwise. Do not merge this PR to test the flow.
