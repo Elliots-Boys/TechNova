@@ -1269,3 +1269,30 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - See `docs/technova-ai-pr7-qa.md` for the Preview checklist.
 - JavaScript syntax and static checks are run before merge; full browser testing remains required.
 - No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 41. Automatic TechNova welcome emails
+
+**Status:** Implemented on branch `feature/technova-welcome-email`; draft PR for Preview review. No merge or Production deployment has been performed.
+
+### Behaviour
+- A small browser-side listener watches Supabase `INITIAL_SESSION` and `SIGNED_IN` events on pages using the shared Supabase client.
+- The listener calls the same-origin Cloudflare Pages Function `/api/welcome-email`; it does not contain or transmit the email service API key.
+- The Pages Function verifies the Supabase access token with the Auth `/user` endpoint and sends only to the verified email address on that account.
+- The Function sends the existing `welcome` template through the existing `technova-email` Worker `/send` endpoint and Brevo.
+- Only accounts created within the previous seven days with a confirmed email are eligible. Existing members are not sent a welcome email simply because they sign in after rollout.
+- A per-user Supabase Auth user-metadata marker records `sending`, `sent` or `failed` to prevent routine duplicate sends without adding a database table or migration.
+
+### Configuration and security
+- The Cloudflare Pages **Preview** environment needs a secret named `TECHNOVA_EMAIL_API_KEY`, using the same value already configured on the `technova-email` Worker. This secret must remain server-side.
+- Do not add the secret to browser code, repository files, or the Production Pages environment as part of this PR.
+- The existing Worker, Brevo sender configuration, Supabase Send Email Hook, database schema, RLS policies and existing signup/confirmation email flow are unchanged.
+- No Supabase migration or settings change is required.
+
+### Limitations and QA
+- Metadata-based duplicate protection is best-effort, not a transactional database lock. A rare interruption between successful email delivery and saving the final `sent` marker can require log inspection before retrying.
+- The seven-day eligibility window accommodates delayed confirmation while avoiding welcome emails to long-standing accounts.
+- See `docs/technova-welcome-email-qa.md` for Preview configuration and test steps.
+- No merge or Production deployment is performed by this PR.
