@@ -113,7 +113,9 @@
       memories:loadMemories()
     };
     try{localStorage.setItem('technova-ai-local-backup-v1:'+userId,JSON.stringify(localSnapshot))}catch(_){}
-    pendingLegacy=(localSnapshot.chats.length||localSnapshot.projects.some(p=>p.id!=='general')||localSnapshot.memories.length)?localSnapshot:null;
+    const hasLocalData=localSnapshot.chats.length||localSnapshot.projects.some(p=>p.id!=='general')||localSnapshot.memories.length;
+    const localOwner=localStorage.getItem('technova-ai-local-owner-v1');
+    pendingLegacy=hasLocalData&&localOwner!==userId?localSnapshot:null;
 
     const [chatResult,projectResult,memoryResult]=await Promise.all([
       window.supabaseClient.from('technova_ai_conversations').select('*').eq('user_id',userId).order('updated_at',{ascending:false}).limit(MAX_CHATS),
@@ -136,7 +138,7 @@
       activeProject=localStorage.getItem(ACTIVE_PROJECT_KEY)||'general';
       if(!projects.some(p=>p.id===activeProject))activeProject='general';
       active=chats.find(c=>(c.projectId||'general')===activeProject)?.id||chats[0]?.id||null;
-      cloudSyncEnabled=true;pendingLegacy=localSnapshot.chats.length||localSnapshot.projects.some(p=>p.id!=='general')||localSnapshot.memories.length?localSnapshot:null;
+      cloudSyncEnabled=true;localStorage.setItem('technova-ai-local-owner-v1',userId);
       renderMemories();renderProjects();saveProjects();
       if(!active)makeChat();else renderAll();
     }else if(pendingLegacy){
@@ -147,7 +149,7 @@
       renderMemories();
     }else{
       chats=[];projects=[{id:'general',name:'General'}];aiMemories=[];activeProject='general';active=null;
-      cloudSyncEnabled=true;renderProjects();renderMemories();makeChat();
+      cloudSyncEnabled=true;localStorage.setItem('technova-ai-local-owner-v1',userId);renderProjects();renderMemories();makeChat();
       await syncCloudData();
     }
     const importButton=$('aiCloudImport');
@@ -169,7 +171,7 @@
       cloudSyncEnabled=true;
       save();saveProjects();saveMemories();renderAll();renderMemories();
       const synced=await syncCloudData();if(!synced)throw Error('Cloud sync did not complete');
-      pendingLegacy=null;
+      pendingLegacy=null;localStorage.setItem('technova-ai-local-owner-v1',aiAccount.id);
       if(button)button.hidden=true;
       $('aiMemoryStatus').textContent='Imported this browser’s existing chats, projects and memories. Cloud sync is now enabled.';
     }catch(error){
@@ -190,7 +192,7 @@
           if(event==='SIGNED_OUT'){
             try{localStorage.setItem('technova-ai-local-backup-v1:'+aiAccount?.id,JSON.stringify({chats,projects,memories:aiMemories}))}catch(_){}
             cloudSyncEnabled=false;clearTimeout(cloudSyncTimer);aiAccount=null;aiMemories=[];chats=[];active=null;projects=[{id:'general',name:'General'}];activeProject='general';pendingLegacy=null;
-            localStorage.removeItem(KEY);localStorage.removeItem(PROJECT_KEY);localStorage.removeItem(ACTIVE_PROJECT_KEY);
+            localStorage.removeItem(KEY);localStorage.removeItem(PROJECT_KEY);localStorage.removeItem(ACTIVE_PROJECT_KEY);localStorage.removeItem('technova-ai-local-owner-v1');
             statusEl.textContent='Signed out. Your cloud conversations remain saved to your account.';renderProjects();renderMemories();renderAll();
           }else if(event==='SIGNED_IN'){setTimeout(()=>initAccountMemory(),0)}
         });
