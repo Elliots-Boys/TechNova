@@ -1183,3 +1183,38 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Corrected a literal backslash-n sequence accidentally inserted between the final initialization statements in `js/technova-ai.js`. That sequence caused a JavaScript parse error and prevented the entire TechNova AI client script from loading, including message sending.
 - Replaced it with a real line break. No chat logic, account authentication, Supabase schema/data, PR3, or production deployment was changed.
 - Verify the PR64 preview loads without JavaScript syntax errors and that sending a normal text message receives a response.
+
+
+---
+
+## 38. TechNova AI cloud conversations and persistent memory (PR65)
+
+**Status:** Implemented on branch `feature/technova-ai-cloud-sync-pr65`; draft pull request planned. The Supabase migration has been applied to the TechNova project.
+
+### Supabase changes
+- Adds `public.technova_ai_conversations`, `public.technova_ai_projects` and `public.technova_ai_memories`.
+- Each table is keyed by the authenticated Supabase user ID and protected by row-level security (RLS).
+- Authenticated users can read, insert, update and delete only rows where `user_id = auth.uid()`.
+- Foreign keys cascade on account deletion. No existing TechNova tables, authentication flows, profile rows or existing data are modified.
+- No service-role key is exposed to the browser; the existing publishable key and authenticated Supabase client are used.
+
+### Application changes
+- Signed-in users load conversations, projects and saved memories from Supabase on any device.
+- Changes to chats, projects and memories are saved locally and synchronised to the account cloud store.
+- Existing browser-only data is backed up locally and is not silently assigned to an account. The user can explicitly import the current browser's chats, projects and saved memories.
+- Account sign-out disables cloud sync and clears the active account's data from the page view.
+- Normal chat and Web Search continue to receive the saved memory context. Image uploads remain transient and must be reattached after refresh.
+- Signed-out chat continues to use browser-local storage.
+
+### Limits and QA
+- The application retains its existing 30-conversation, 30-project and 30-memory limits.
+- Cloud sync requires an active Supabase session and network connectivity. Local browser persistence remains the fallback.
+- Manual Preview testing must cover two devices/browsers, sign-in/sign-out, chat creation and deletion, project changes, memory add/remove, legacy import, and user-to-user isolation.
+- Existing browser-only chats must be explicitly imported on the device that holds them; they are not automatically discoverable from another device.
+- PR65 must be reviewed and Preview-tested before merging. No Production deployment is performed by this work.
+
+
+### PR65 cloud persistence migration — 3 December 2026
+- Applied Supabase migration `add_technova_ai_cloud_sync` to the TechNova project (`maxlbgiomkdfynnjoghs`).
+- Creates three new account-scoped tables for conversations, projects and saved memories, with RLS policies for authenticated owner-only CRUD access.
+- Does not modify existing tables or existing user data.
