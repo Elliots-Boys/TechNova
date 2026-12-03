@@ -1224,7 +1224,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 39. TechNova AI smarter memory and conversation recall (PR66)
 
-**Status:** Implemented on branch `feature/technova-ai-memory-intelligence-pr66`; [PR #66](https://github.com/Elliots-Boys/TechNova/pull/66) is open as a draft for Preview review. JavaScript syntax and static preflight checks passed. No database migration or production deployment.
+**Status:** Merged into `main` on 3 December 2026. Merge commit: `07dd37442ed11b0d59eae91cff1d7766a2f3a7b7`. No database migration or Production deployment was performed by PR66.
 
 ### Features
 - Retrieves up to three relevant excerpts from other saved conversations already loaded for the signed-in account, using keyword relevance and a preference for the active project.
@@ -1243,4 +1243,29 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Memory suggestions require a deliberate user action and confirmation for each item. The request uses the existing Workers AI endpoint and may consume the existing AI allocation.
 - Offline explicit deletions may not reach Supabase until the user is online and repeats the action; verify in Preview.
 - See `docs/technova-ai-pr6-qa.md` for the manual two-browser and regression checklist.
+- No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 40. TechNova AI personalisation and custom instructions (PR67)
+
+**Status:** Implemented on branch `feature/technova-ai-personalisation-pr67`; draft pull request prepared for Preview review. No database migration, schema change or Production deployment.
+
+### Features
+- Adds account-scoped custom instructions (up to 1,000 characters).
+- Adds selectable response tone, response detail, preferred formatting and assistant style.
+- Applies saved preferences to normal chat, Web Search and image-understanding requests as user preferences, not higher-priority instructions.
+- Adds Save preferences and Reset controls.
+- Keeps preferences isolated by the signed-in Supabase user ID in browser local storage.
+
+### Storage and limitations
+- Preferences are stored locally in the current browser under a user-specific key. They are not synced across devices or browsers.
+- No new Supabase tables, columns, RLS policies, migrations, credentials, billing settings or model bindings are introduced.
+- Existing saved memories, conversation recall, projects, chat history, Web Search and image understanding remain in place.
+- Users should not enter passwords or sensitive information in custom instructions.
+
+### Validation and QA
+- See `docs/technova-ai-pr7-qa.md` for the Preview checklist.
+- JavaScript syntax and static checks are run before merge; full browser testing remains required.
 - No merge or Production deployment is performed by this PR.
