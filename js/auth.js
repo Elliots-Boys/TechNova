@@ -657,6 +657,10 @@ async function signUp(event) {
     'Create account'
   );
 
+  const pendingWelcomeNonce = crypto.randomUUID();
+  const confirmationUrl = new URL(getAuthReturnUrl());
+  confirmationUrl.searchParams.set('technova_welcome_nonce', pendingWelcomeNonce);
+
   const { error } =
     await supabaseClient.auth.signUp({
 
@@ -668,11 +672,11 @@ async function signUp(event) {
         data: {
           display_name:
             name ||
-            email.split('@')[0]
+            email.split('@')[0],
+          technova_signup_nonce: pendingWelcomeNonce
         },
 
-        emailRedirectTo:
-          getAuthReturnUrl(),
+        emailRedirectTo: confirmationUrl.toString(),
 
         captchaToken
 
