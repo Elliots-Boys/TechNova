@@ -15,6 +15,7 @@
   function save(){
     try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,MAX_CHATS).map(c=>({...c,messages:c.messages.map(m=>{const {imageData,...safe}=m;return safe})}))))}
     catch(_){status.textContent='Browser storage is full; some chat history may not be saved.'}
+    if(aiAccount?.id){try{localStorage.setItem('technova-ai-local-backup-v1:'+aiAccount.id,JSON.stringify({chats,projects,memories:aiMemories}))}catch(_){}}
     scheduleCloudSync();
   }
   const MEMORY_KEY_PREFIX='technova-ai-memory-v1:';
@@ -93,10 +94,12 @@
       for(const content of removeMemories){const {error}=await window.supabaseClient.from('technova_ai_memories').delete().eq('user_id',userId).eq('content',content);if(error)throw error}
       const statusEl=$('aiMemoryStatus');
       if(statusEl)statusEl.textContent='Cloud sync is on. Your chats, projects and saved memories are synced to your TechNova account.';
+      return true;
     }catch(error){
       const statusEl=$('aiMemoryStatus');
       if(statusEl)statusEl.textContent='Cloud sync is temporarily unavailable. Your changes remain saved in this browser and will retry when you make another change.';
       console.error('TechNova AI cloud sync failed:',error);
+      return false;
     }finally{
       cloudSyncRunning=false;
       if(cloudSyncAgain){cloudSyncAgain=false;scheduleCloudSync()}
@@ -163,9 +166,10 @@
       projects=[...projectMap.values()].slice(0,30);
       const memorySet=new Set([...aiMemories,...legacy.memories]);
       aiMemories=[...memorySet].slice(0,30);
-      cloudSyncEnabled=true;pendingLegacy=null;
+      cloudSyncEnabled=true;
       save();saveProjects();saveMemories();renderAll();renderMemories();
-      await syncCloudData();
+      const synced=await syncCloudData();if(!synced)throw Error('Cloud sync did not complete');
+      pendingLegacy=null;
       if(button)button.hidden=true;
       $('aiMemoryStatus').textContent='Imported this browser’s existing chats, projects and memories. Cloud sync is now enabled.';
     }catch(error){
@@ -184,7 +188,9 @@
       if(!memoryAuthSubscription){
         const authListener=window.supabaseClient.auth.onAuthStateChange((event)=>{
           if(event==='SIGNED_OUT'){
-            cloudSyncEnabled=false;aiAccount=null;aiMemories=[];chats=[];active=null;projects=[{id:'general',name:'General'}];activeProject='general';
+            try{localStorage.setItem('technova-ai-local-backup-v1:'+aiAccount?.id,JSON.stringify({chats,projects,memories:aiMemories}))}catch(_){}
+            cloudSyncEnabled=false;clearTimeout(cloudSyncTimer);aiAccount=null;aiMemories=[];chats=[];active=null;projects=[{id:'general',name:'General'}];activeProject='general';pendingLegacy=null;
+            localStorage.removeItem(KEY);localStorage.removeItem(PROJECT_KEY);localStorage.removeItem(ACTIVE_PROJECT_KEY);
             statusEl.textContent='Signed out. Your cloud conversations remain saved to your account.';renderProjects();renderMemories();renderAll();
           }else if(event==='SIGNED_IN'){setTimeout(()=>initAccountMemory(),0)}
         });
