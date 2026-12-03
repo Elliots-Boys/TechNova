@@ -48,4 +48,16 @@
       lastAttemptedUserId = null;
     }
   });
+
+  // Also check the current session in case INITIAL_SESSION fired before this
+  // dynamically loaded listener was ready.
+  client.auth.getSession()
+    .then(({ data, error }) => {
+      if (error) {
+        console.warn('TechNova could not inspect the current session for welcome email:', error.message);
+        return;
+      }
+      queueWelcomeEmail(data?.session);
+    })
+    .catch(error => console.warn('TechNova session check for welcome email failed:', error));
 })();
