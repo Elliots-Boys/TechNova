@@ -26,7 +26,7 @@
   }
   function saveMemories(){
     const key=memoryKey();if(!key)return false;
-    try{localStorage.setItem(key,JSON.stringify(aiMemories.slice(0,30)));scheduleCloudSync();return true}catch(_){return false}
+    try{localStorage.setItem(key,JSON.stringify(aiMemories.slice(0,30)));if(aiAccount?.id){try{localStorage.setItem('technova-ai-local-backup-v1:'+aiAccount.id,JSON.stringify({chats,projects,memories:aiMemories}))}catch(_){}}scheduleCloudSync();return true}catch(_){return false}
   }
   function renderMemories(){
     const list=$('aiMemoryList');if(!list)return;list.replaceChildren();
@@ -134,7 +134,14 @@
     const cloudMemories=(memoryResult.data||[]).map(row=>row.content).filter(Boolean);
 
     if(cloudChats.length||cloudProjects.length||cloudMemories.length){
-      chats=cloudChats;projects=cloudProjects.length?cloudProjects:[{id:'general',name:'General'}];aiMemories=cloudMemories;
+      const sameLocalAccount=localOwner===userId;
+      const chatMap=new Map(cloudChats.map(c=>[c.id,c]));
+      if(sameLocalAccount)localSnapshot.chats.forEach(c=>{const existing=chatMap.get(c.id);if(!existing||(c.updated||0)>(existing.updated||0))chatMap.set(c.id,c)});
+      chats=[...chatMap.values()].sort((a,b)=>(Number(b.pinned)-Number(a.pinned))||b.updated-a.updated).slice(0,MAX_CHATS);
+      const projectMap=new Map(cloudProjects.map(p=>[p.id,p]));
+      if(sameLocalAccount)localSnapshot.projects.forEach(p=>{if(!projectMap.has(p.id))projectMap.set(p.id,p)});
+      projects=[...projectMap.values()].slice(0,30);if(!projects.some(p=>p.id==='general'))projects.unshift({id:'general',name:'General'});
+      aiMemories=[...new Set([...cloudMemories,...(sameLocalAccount?localSnapshot.memories:[])])].slice(0,30);
       activeProject=localStorage.getItem(ACTIVE_PROJECT_KEY)||'general';
       if(!projects.some(p=>p.id===activeProject))activeProject='general';
       active=chats.find(c=>(c.projectId||'general')===activeProject)?.id||chats[0]?.id||null;
@@ -147,6 +154,15 @@
       const statusEl=$('aiMemoryStatus');
       if(statusEl)statusEl.textContent='Your existing browser chats and memories are safe. Choose Import to copy them into your cloud account.';
       renderMemories();
+    }else if(hasLocalData&&localOwner===userId){
+      // A same-account local cache may contain changes made while cloud sync was offline.
+      chats=localSnapshot.chats;projects=localSnapshot.projects;aiMemories=localSnapshot.memories;
+      cloudSyncEnabled=true;localStorage.setItem('technova-ai-local-owner-v1',userId);
+      activeProject=localStorage.getItem(ACTIVE_PROJECT_KEY)||'general';
+      if(!projects.some(p=>p.id===activeProject))activeProject='general';
+      active=chats.find(c=>(c.projectId||'general')===activeProject)?.id||chats[0]?.id||null;
+      renderProjects();renderMemories();if(!active)makeChat();else renderAll();
+      await syncCloudData();
     }else{
       chats=[];projects=[{id:'general',name:'General'}];aiMemories=[];activeProject='general';active=null;
       cloudSyncEnabled=true;localStorage.setItem('technova-ai-local-owner-v1',userId);renderProjects();renderMemories();makeChat();
@@ -552,7 +568,7 @@
   function loadProjects(){
     try{const saved=JSON.parse(localStorage.getItem(PROJECT_KEY)||'[]');const valid=Array.isArray(saved)?saved.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'):[];if(!valid.some(p=>p.id==='general'))valid.unshift({id:'general',name:'General'});return valid.slice(0,30)}catch(_){return[{id:'general',name:'General'}]}
   }
-  function saveProjects(){localStorage.setItem(PROJECT_KEY,JSON.stringify(projects));localStorage.setItem(ACTIVE_PROJECT_KEY,activeProject);scheduleCloudSync()}
+  function saveProjects(){localStorage.setItem(PROJECT_KEY,JSON.stringify(projects));localStorage.setItem(ACTIVE_PROJECT_KEY,activeProject);if(aiAccount?.id){try{localStorage.setItem('technova-ai-local-backup-v1:'+aiAccount.id,JSON.stringify({chats,projects,memories:aiMemories}))}catch(_){}}scheduleCloudSync()}
   function renderProjects(){
     const select=$('aiProjectSelect');select.replaceChildren();
     projects.forEach(project=>{const option=document.createElement('option');option.value=project.id;option.textContent=project.name;select.append(option)});
