@@ -1275,7 +1275,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 41. Automatic TechNova welcome emails
 
-**Status:** Implemented on branch `feature/technova-welcome-email`; draft PR for Preview review. No merge or Production deployment has been performed.
+**Status:** Implemented on branch `feature/technova-welcome-email`; draft PR #68 is open for Preview review ([PR #68](https://github.com/Elliots-Boys/TechNova/pull/68)). No merge or Production deployment has been performed.
 
 ### Behaviour
 - A small browser-side listener watches Supabase `INITIAL_SESSION` and `SIGNED_IN` events on pages using the shared Supabase client.
