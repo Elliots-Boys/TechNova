@@ -1218,3 +1218,29 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Applied Supabase migration `add_technova_ai_cloud_sync` to the TechNova project (`maxlbgiomkdfynnjoghs`).
 - Creates three new account-scoped tables for conversations, projects and saved memories, with RLS policies for authenticated owner-only CRUD access.
 - Does not modify existing tables or existing user data.
+
+
+---
+
+## 39. TechNova AI smarter memory and conversation recall (PR66)
+
+**Status:** Implemented on branch `feature/technova-ai-memory-intelligence-pr66`; [PR #66](https://github.com/Elliots-Boys/TechNova/pull/66) is open as a draft for Preview review. JavaScript syntax and static preflight checks passed. No database migration or production deployment.
+
+### Features
+- Retrieves up to three relevant excerpts from other saved conversations already loaded for the signed-in account, using keyword relevance and a preference for the active project.
+- Adds retrieved excerpts to normal chat and Web Search requests as historical context, clearly separated from instructions.
+- Adds an opt-in **Suggest memories from this chat** action. The existing Workers AI endpoint proposes a small JSON list of stable, explicitly stated, non-sensitive facts; each item requires individual user confirmation before it is saved.
+- Adds edit and remove actions for saved memories.
+- Preserves existing manually saved memories and account-linked cloud persistence.
+
+### Cloud sync safety
+- Removes destructive delete-by-absence logic for conversations, projects and memories. A stale browser snapshot can no longer delete records created on another device merely because they are missing locally.
+- Explicit chat, project and memory removal actions issue account-scoped Supabase deletes.
+- No new tables, columns, RLS policies, migrations, credentials, billing settings or model bindings are introduced.
+
+### Limits and QA
+- Retrieval is limited to the 30 conversations and 20 messages per conversation already loaded by the application; it is not a full unlimited archive search.
+- Memory suggestions require a deliberate user action and confirmation for each item. The request uses the existing Workers AI endpoint and may consume the existing AI allocation.
+- Offline explicit deletions may not reach Supabase until the user is online and repeats the action; verify in Preview.
+- See `docs/technova-ai-pr6-qa.md` for the manual two-browser and regression checklist.
+- No merge or Production deployment is performed by this PR.
