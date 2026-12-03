@@ -84,7 +84,24 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'TechNova received an invalid account response.' }, 502);
   }
 
-  if (!user?.id || !user.email || !(user.email_confirmed_at || user.confirmed_at)) {
+  let requestBody;
+  try {
+    requestBody = await request.json();
+  } catch (_) {
+    return json({ error: 'A valid signup confirmation reference is required.' }, 400);
+  }
+
+  const signupNonce = user?.user_metadata?.technova_signup_nonce;
+  if (
+    !user?.id ||
+    !requestBody?.signupNonce ||
+    typeof signupNonce !== 'string' ||
+    requestBody.signupNonce !== signupNonce
+  ) {
+    return json({ error: 'This session does not match the pending signup.' }, 403);
+  }
+
+  if (!user.email || !(user.email_confirmed_at || user.confirmed_at)) {
     return json({ success: true, skipped: 'email_not_confirmed' });
   }
 
