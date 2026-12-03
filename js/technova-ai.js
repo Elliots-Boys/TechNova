@@ -108,18 +108,21 @@
         const {error}=await window.supabaseClient.from('technova_ai_conversations').upsert(safeChats,{onConflict:'user_id,chat_id'});
         if(error)throw error;
       }
-      // Never delete remote-only chats merely because this device has a stale local snapshot.\n      const safeProjects=(projects.length?projects:[{id:'general',name:'General'}]).slice(0,30).map(p=>({
+      // Never delete remote-only chats merely because this device has a stale local snapshot.
+      const safeProjects=(projects.length?projects:[{id:'general',name:'General'}]).slice(0,30).map(p=>({
         user_id:userId,project_id:p.id,name:String(p.name||'Project').slice(0,50),updated_at:new Date().toISOString()
       }));
       const {error:projectWriteError}=await window.supabaseClient.from('technova_ai_projects').upsert(safeProjects,{onConflict:'user_id,project_id'});
       if(projectWriteError)throw projectWriteError;
-      // Never delete remote-only projects merely because this device has a stale local snapshot.\n      const {data:remoteMemories,error:memoryReadError}=await window.supabaseClient.from('technova_ai_memories').select('content').eq('user_id',userId);
+      // Never delete remote-only projects merely because this device has a stale local snapshot.
+      const {data:remoteMemories,error:memoryReadError}=await window.supabaseClient.from('technova_ai_memories').select('content').eq('user_id',userId);
       if(memoryReadError)throw memoryReadError;
       const remoteMemorySet=new Set((remoteMemories||[]).map(m=>m.content));
       const localMemorySet=new Set(aiMemories.slice(0,30));
       const addMemories=[...localMemorySet].filter(content=>!remoteMemorySet.has(content)).map(content=>({user_id:userId,content}));
       if(addMemories.length){const {error}=await window.supabaseClient.from('technova_ai_memories').upsert(addMemories,{onConflict:'user_id,content'});if(error)throw error}
-      // Memory removal is synced only by the explicit Remove/Clear actions, never by absence.\n      const statusEl=$('aiMemoryStatus');
+      // Memory removal is synced only by the explicit Remove/Clear actions, never by absence.
+      const statusEl=$('aiMemoryStatus');
       if(statusEl)statusEl.textContent='Cloud sync is on. Your chats, projects and saved memories are synced to your TechNova account.';
       return true;
     }catch(error){
