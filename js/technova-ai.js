@@ -12,10 +12,11 @@
       return Array.isArray(value)?value.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,MAX_CHATS):[];
     }catch(_){return[]}
   }
+  function localChatSnapshot(){return chats.map(c=>({...c,messages:c.messages.map(m=>{const {imageData,...safe}=m;return safe})}))}
   function save(){
-    try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,MAX_CHATS).map(c=>({...c,messages:c.messages.map(m=>{const {imageData,...safe}=m;return safe})}))))}
+    try{localStorage.setItem(KEY,JSON.stringify(localChatSnapshot().slice(0,MAX_CHATS)))}
     catch(_){status.textContent='Browser storage is full; some chat history may not be saved.'}
-    if(aiAccount?.id){try{localStorage.setItem('technova-ai-local-backup-v1:'+aiAccount.id,JSON.stringify({chats,projects,memories:aiMemories}))}catch(_){}}
+    if(aiAccount?.id){try{localStorage.setItem('technova-ai-local-backup-v1:'+aiAccount.id,JSON.stringify({chats:localChatSnapshot(),projects,memories:aiMemories}))}catch(_){}}
     scheduleCloudSync();
   }
   const MEMORY_KEY_PREFIX='technova-ai-memory-v1:';
@@ -108,7 +109,7 @@
   async function loadCloudAccount(user){
     const userId=user.id;
     const localSnapshot={
-      chats:JSON.parse(JSON.stringify(chats)),
+      chats:JSON.parse(JSON.stringify(localChatSnapshot())),
       projects:JSON.parse(JSON.stringify(projects)),
       memories:loadMemories()
     };
