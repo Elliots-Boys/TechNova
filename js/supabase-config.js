@@ -40,7 +40,7 @@ document.head.appendChild(featureNavScript);
 /* Load the account welcome-email listener on pages using the shared Supabase client. */
 const welcomeEmailScript = document.createElement('script');
 welcomeEmailScript.src = window.location.pathname.includes('/pages/')
-  ? '../js/welcome-email.js?v=1'
-  : 'js/welcome-email.js?v=1';
+  ? '../js/welcome-email.js?v=2'
+  : 'js/welcome-email.js?v=2';
 welcomeEmailScript.defer = true;
 document.head.appendChild(welcomeEmailScript);
