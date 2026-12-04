@@ -1481,7 +1481,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 50. Account security alert emails
 
-**Status:** Implemented on branch `feature/security-alert-emails` for Preview review. Not merged; no Production deployment.
+**Status:** Open draft PR [#77](https://github.com/Elliots-Boys/TechNova/pull/77), implemented on branch `feature/security-alert-emails` for Preview review. Not merged; no Production deployment.
 
 ### Events
 - Sends an email after a successful sign-in event from the TechNova authentication client.
