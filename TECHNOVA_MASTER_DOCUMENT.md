@@ -1475,3 +1475,19 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Also test missing/expired CAPTCHA, incorrect password, mismatched email, missing admin secret and a Supabase deletion failure.
 - No Supabase schema, migrations, RLS policies, Auth settings, Worker configuration, secrets or Production variables are changed.
 - No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 49. Email-confirmed account deletion
+
+**Status:** Implemented on branch `fix/account-deletion-email-confirmation` for Preview review. Not merged; no Production deployment.
+
+- Account Settings collects the account email, exact `DELETE` confirmation and hCaptcha challenge.
+- A same-origin Pages Function validates the signed-in user and matching email, then creates a short-lived deletion request. It stores only a SHA-256 hash and expiry in server-controlled Supabase `app_metadata`.
+- Supabase Auth sends a one-time email sign-in link to the existing email address, with account creation disabled. The link returns to `pages/confirm-account-deletion.html`.
+- The confirmation page requires a valid authenticated email-link session and a second exact `DELETE` confirmation.
+- The deletion Pages Function verifies the signed-in user, request-token hash and expiry before calling Supabase Admin delete. It never asks for or handles the account password.
+- Request expires after 10 minutes; the Supabase magic link is one-time. Admin credentials remain server-side.
+- Preview requires the existing `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) secret and the Preview hostname in Supabase Auth Redirect URLs and hCaptcha.
+- No Supabase schema, migrations, RLS policies, Auth settings, email templates, Worker configuration, secrets or Production variables are changed. No merge or Production deployment is included.
