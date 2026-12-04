@@ -86,4 +86,5 @@ deleteAccountForm?.addEventListener('submit',async e=>{
  }catch(err){show('deleteAccountStatus',err.message||'The secure deletion email could not be sent.')}
  finally{deleteAccountCaptchaToken=null;if(window.hcaptcha&&deleteAccountCaptchaWidget!==null)window.hcaptcha.reset(deleteAccountCaptchaWidget);button.disabled=false;button.textContent='Send secure deletion email'}
 });
+});
 </script><script src="https://js.hcaptcha.com/1/api.js?onload=onTechNovaSettingsHCaptchaLoad&render=explicit" async defer></script></body></html>
