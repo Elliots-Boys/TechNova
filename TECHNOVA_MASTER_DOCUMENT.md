@@ -1481,7 +1481,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 49. Email-confirmed account deletion
 
-**Status:** Implemented on branch `fix/account-deletion-email-confirmation` for Preview review. Not merged; no Production deployment.
+**Status:** Open draft PR [#76](https://github.com/Elliots-Boys/TechNova/pull/76), implemented on branch `fix/account-deletion-email-confirmation` for Preview review. Not merged; no Production deployment.
 
 - Account Settings collects the account email, exact `DELETE` confirmation and hCaptcha challenge.
 - A same-origin Pages Function validates the signed-in user and matching email, then creates a short-lived deletion request. It stores only a SHA-256 hash and expiry in server-controlled Supabase `app_metadata`.
