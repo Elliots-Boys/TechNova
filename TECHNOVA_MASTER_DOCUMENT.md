@@ -1475,3 +1475,31 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Also test missing/expired CAPTCHA, incorrect password, mismatched email, missing admin secret and a Supabase deletion failure.
 - No Supabase schema, migrations, RLS policies, Auth settings, Worker configuration, secrets or Production variables are changed.
 - No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 51. Support ticket centre and email updates
+
+**Status:** Implemented on branch `feature/support-ticket-email-updates` for Preview review. Not merged; no Production deployment.
+
+### User ticket centre
+- Adds `pages/support-tickets.html` for signed-in users to create tickets and view their own ticket history, status and administrator replies.
+- Uses the existing `public.tickets` table and its existing owner-scoped RLS policies. No schema change is included.
+- Adds a link from the Support page.
+
+### Administrator ticket management
+- Adds `pages/admin-tickets.html` for users with the existing `user_roles.role = 'admin'` permission.
+- Admins can review tickets, change status and save a reply using existing `status` and `admin_response` columns.
+- Adds a Support Tickets shortcut to the existing Admin Tools launcher.
+
+### Email delivery
+- Adds a same-origin Pages Function that verifies the signed-in user, checks ticket ownership for new-ticket confirmations, and checks the existing admin role for ticket updates.
+- The function looks up the ticket owner email server-side and sends through the existing `technova-email` Worker.
+- Adds Worker templates for ticket received, reply and status-change emails in `workers/technova-email/worker.js`. The Worker source is versioned in this PR but is not deployed by it.
+- Preview Pages requires `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) and `TECHNOVA_EMAIL_API_KEY`.
+- After review and merge, the Worker source update must be deployed separately with explicit approval before ticket emails can be delivered.
+
+### Scope
+- Uses the existing `tickets` table; no Supabase schema, migrations, RLS, Auth settings, secrets or Production variables are changed.
+- No Worker deployment, merge or Production deployment is included.
