@@ -32,6 +32,7 @@
 .dashboard-orbit{width:116px;height:116px;border:1px solid #52cfff66;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 55px #32d6ff20}
 .dashboard-orbit span{font-size:56px;color:#70e5ff;text-shadow:0 0 30px #32d6ff88}
 .dashboard-hero-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.dashboard-quick-start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.dashboard-quick-start a{display:grid;gap:6px;padding:17px;border:1px solid var(--dash-line);border-radius:15px;background:linear-gradient(135deg,#10243a,#0a1726);color:#e8f4ff;text-decoration:none}.dashboard-quick-start a>span{font-size:22px;color:var(--dash-cyan)}.dashboard-quick-start a strong{font-size:14px}.dashboard-quick-start a small{color:var(--dash-muted);font-size:12px;line-height:1.45}.dashboard-quick-start a:hover{border-color:var(--dash-cyan)}
 .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.75fr);gap:18px;margin-top:20px;align-items:start}
 .dashboard-main-column,.dashboard-side-column{display:grid;gap:18px;min-width:0}
 .dashboard-panel{min-width:0;padding:21px;border:1px solid var(--dash-line);border-radius:19px;background:linear-gradient(165deg,#0e1d30,#091522 78%);box-shadow:0 12px 35px #0002}
@@ -190,7 +191,7 @@
 .dashboard-hidden{display:none!important}
 @media(max-width:980px){.dashboard-grid{grid-template-columns:1fr}.dashboard-side-column{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-side-column [data-widget-section=profile]{grid-column:1/-1}}
 @media(max-width:700px){.dashboard-hero{grid-template-columns:1fr}.dashboard-hero-art{display:none}.dashboard-stats{grid-template-columns:1fr}.dashboard-side-column{grid-template-columns:1fr}.dashboard-side-column [data-widget-section=profile]{grid-column:auto}}
-@media(max-width:520px){.dashboard-shell{padding:18px 12px 52px}.dashboard-panel{padding:16px}.dashboard-app-grid{grid-template-columns:1fr}.dashboard-hero{padding:23px 19px}.dashboard-hero h1{font-size:39px}.dashboard-topline{align-items:flex-start}}
+@media(max-width:520px){.dashboard-quick-start{grid-template-columns:1fr}.dashboard-shell{padding:18px 12px 52px}.dashboard-panel{padding:16px}.dashboard-app-grid{grid-template-columns:1fr}.dashboard-hero{padding:23px 19px}.dashboard-hero h1{font-size:39px}.dashboard-topline{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.dashboard-app{transition:none}.dashboard-app:hover{transform:none}}
 
 /* Expanded personal workspace */
@@ -319,7 +320,7 @@ body[data-phase2Density="spacious"] .phase2-card{padding:24px}
 <div class="dashboard-breadcrumb">TECHNOVA <span aria-hidden="true">/</span> PERSONAL WORKSPACE</div>
 <div class="dashboard-top-actions">
 <button class="dashboard-button" id="openCommandPalette" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">⌕ Quick open <kbd>Ctrl K</kbd></button>
-<a class="dashboard-button primary" href="desktop.html">✦ Open TechNova Desktop</a>
+
 <button class="dashboard-button" id="customiseDashboard" type="button" aria-expanded="false" aria-controls="widgetControls">⚙ Personalise</button>
 <a class="dashboard-button" href="settings.html">Account settings</a>
 </div>
@@ -333,11 +334,16 @@ body[data-phase2Density="spacious"] .phase2-card{padding:24px}
 <div class="dashboard-userline"><div class="dashboard-avatar" id="dashboardAvatar" aria-hidden="true">T</div><div><strong id="accountEmail">Loading your account…</strong><small id="accountStatus">Checking sign-in status…</small></div></div>
 <div class="dashboard-hero-foot">
 <a class="dashboard-button primary" href="events.html">Explore events <span aria-hidden="true">→</span></a>
-<a class="dashboard-button" href="ai-assistant.html">Open AI Assistant <span aria-hidden="true">✧</span></a>
+<a class="dashboard-button" href="ai-assistant.html">Open TechNova AI <span aria-hidden="true">✧</span></a>
 <a class="dashboard-button dashboard-hidden" id="adminLink" href="admin.html">🛡 Admin dashboard</a>
 </div>
 </div>
 <div class="dashboard-hero-art" aria-hidden="true"><div class="dashboard-orbit"><span>✦</span></div></div>
+</section>
+<section class="dashboard-quick-start" aria-label="Quick start">
+<a href="ai-assistant.html"><span aria-hidden="true">✧</span><strong>TechNova AI</strong><small>Chat, analyse files and work with projects</small></a>
+<a href="events.html"><span aria-hidden="true">📅</span><strong>Explore events</strong><small>Find events and manage registrations</small></a>
+<a href="tools.html"><span aria-hidden="true">⌘</span><strong>Tools directory</strong><small>Find useful tools and utilities</small></a>
 </section>
 <dialog class="dashboard-command-dialog" id="dashboardCommandDialog" aria-labelledby="dashboardCommandTitle">
 <div class="dashboard-command-inner">
@@ -348,7 +354,7 @@ body[data-phase2Density="spacious"] .phase2-card{padding:24px}
 </div>
 </dialog>
 <div class="dashboard-widget-controls" id="widgetControls" aria-label="Dashboard widget visibility">
-<label><input type="checkbox" data-widget-toggle="assistant" checked> AI Assistant</label>
+
 <label><input type="checkbox" data-widget-toggle="focus" checked> Focus planner</label>
 <label><input type="checkbox" data-widget-toggle="overview" checked> Overview</label>
 <label><input type="checkbox" data-widget-toggle="apps" checked> Explore TechNova</label>
@@ -366,27 +372,7 @@ body[data-phase2Density="spacious"] .phase2-card{padding:24px}
 <label><input type="checkbox" data-widget-toggle="community-hub" checked> Community hub</label>
 
 </div>
-<section class="dashboard-panel dashboard-ai-panel ai-card" aria-labelledby="dashboardAiTitle" data-widget-section="assistant">
-<div class="dashboard-ai-heading">
-<div class="dashboard-ai-title"><div class="dashboard-ai-mark" aria-hidden="true">✧</div><div><div class="dashboard-eyebrow">YOUR BUILT-IN TECH ASSISTANT</div><h2 id="dashboardAiTitle">Ask TechNova</h2><p>Get help, explore ideas, work with notes and use your free TechNova tools without leaving your dashboard.</p></div></div>
-<div class="dashboard-ai-badge">Ready in your workspace</div>
-</div>
-<div class="dashboard-ai-prompts" aria-label="Suggested questions">
-<button class="ai-prompt" type="button">Explain a technology topic simply</button>
-<button class="ai-prompt" type="button">What events are coming up?</button>
-<button class="ai-prompt" type="button">Help me plan a project</button>
-<button class="ai-prompt" type="button">What can you do?</button>
-</div>
-<div id="aiChat" class="ai-chat" aria-live="polite" aria-label="TechNova AI conversation">
-<div class="ai-msg assistant">Hi! I'm your TechNova assistant. Ask me a question, explore a topic, use a quick tool or add notes and documents below. I'll be clear when I don't have a reliable answer.</div>
-</div>
-<form id="aiForm" class="ai-compose">
-<textarea id="aiInput" class="ai-input" rows="2" placeholder="Ask TechNova anything…" maxlength="4000" required aria-label="Message TechNova assistant"></textarea>
-<button class="btn primary" type="submit">Ask <span aria-hidden="true">→</span></button>
-</form>
-<div id="aiStatus" class="ai-status" role="status" aria-live="polite"></div>
-<div class="dashboard-ai-footer"><small>Free browser-based assistant. Uploaded files are processed locally in this tab; no paid AI model is connected.</small><a class="dashboard-section-link" href="ai-assistant.html">Open the full AI Assistant page →</a></div>
-</section>
+
 <section class="dashboard-panel dashboard-focus-panel" aria-labelledby="focusTitle" data-widget-section="focus">
 <div class="dashboard-panel-head"><div><div class="dashboard-eyebrow">MAKE TODAY COUNT</div><h2 id="focusTitle">Your focus board</h2><p>Keep track of the things you want to get done. Your tasks stay private in this browser.</p></div><span class="dashboard-ai-badge">PERSONAL WORKSPACE</span></div>
 <div class="dashboard-focus-layout">
@@ -667,8 +653,6 @@ body[data-phase2Density="spacious"] .phase2-card{padding:24px}
 <script src="../js/dashboard-os.js?v=2"></script>
 <script src="../js/dashboard-phase2.js?v=1"></script>
 <script src="../js/script.js"></script>
-<script src="https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js" defer></script>
-<script src="../js/ai-assistant.js?v=11"></script>
-<script src="../js/ai-enhancements.js?v=5"></script>
+
 </body>
 </html>
