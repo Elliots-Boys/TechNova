@@ -1396,3 +1396,29 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Supabase may reject Auth deletion when related database records or owned Storage objects prevent deletion. The endpoint reports failure rather than claiming success; it does not attempt to delete user files or modify foreign-key behaviour.
 - Password re-verification supports email/password accounts. Provider-only accounts need a separate re-authentication flow.
 - Test only with a disposable Preview account. Verify wrong password, mismatched email, missing admin secret and Supabase deletion failure. No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 46. Password reset page and confirmation flow
+
+**Status:** Implemented on branch `feature/password-reset-page` for Cloudflare Preview review. Not merged; no Production deployment.
+
+### User experience
+- Replaces the previous browser prompt reset flow with a dedicated `pages/password-reset.html` page.
+- The login page's **Forgot password?** action sends a Supabase password reset email whose redirect destination is the dedicated page.
+- The reset page waits for Supabase's `PASSWORD_RECOVERY` authentication event before allowing password changes, so visiting the page directly does not grant reset access.
+- The user enters a new password and confirms it; the page checks that both entries match and that the password meets the existing eight-character minimum.
+- On success, the page updates the password through Supabase Auth, signs out the recovery session, and offers a link back to login.
+
+### Configuration and scope
+- Supabase Auth must allow the redirect URL `https://technova-bmm.pages.dev/pages/password-reset.html`. Preview testing also requires the relevant Preview URL to be allowed in Supabase Auth URL Configuration.
+- No Supabase schema, migrations, RLS policies, Auth settings, email templates, Worker configuration, secrets, or Production variables are changed by this PR.
+- The existing login hCaptcha requirement remains in place for requesting a reset email.
+- No merge or Production deployment is performed by this PR.
+
+### QA
+- On Preview, request a reset for a disposable email/password account and confirm the email arrives.
+- Verify the email opens the new password reset page and enables the form only after the recovery link is validated.
+- Test mismatched passwords, a password shorter than eight characters, an invalid/expired link, and a successful update followed by login with the new password.
+- Confirm existing email login, OAuth login, signup, and onboarding flows still work.
