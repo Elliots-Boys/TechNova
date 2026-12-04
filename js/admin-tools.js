@@ -91,6 +91,10 @@
           <span class="technova-admin-tool-icon">🚨</span>
           <span><span class="technova-admin-tool-title">Reports</span><span class="technova-admin-tool-description">Review submitted reports</span></span>
         </a>
+        <a class="technova-admin-tool" href="admin-tickets.html">
+          <span class="technova-admin-tool-icon">🎫</span>
+          <span><span class="technova-admin-tool-title">Support Tickets</span><span class="technova-admin-tool-description">Review and reply to support requests</span></span>
+        </a>
         <a class="technova-admin-tool" href="analytics.html">
           <span class="technova-admin-tool-icon">📊</span>
           <span><span class="technova-admin-tool-title">Analytics</span><span class="technova-admin-tool-description">View website statistics</span></span>
