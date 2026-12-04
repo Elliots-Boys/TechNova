@@ -1475,3 +1475,24 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Also test missing/expired CAPTCHA, incorrect password, mismatched email, missing admin secret and a Supabase deletion failure.
 - No Supabase schema, migrations, RLS policies, Auth settings, Worker configuration, secrets or Production variables are changed.
 - No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 50. Account security alert emails
+
+**Status:** Implemented on branch `feature/security-alert-emails` for Preview review. Not merged; no Production deployment.
+
+### Events
+- Sends an email after a successful sign-in event from the TechNova authentication client.
+- Sends an email after a successful password change in Account Settings or the password-recovery page.
+- Uses the existing `technova-email` Worker templates `security_alert` and `password_changed`.
+- The Pages Function verifies the bearer session with Supabase and always sends to the email address belonging to that authenticated user.
+- Adds a per-event 30-second duplicate-notification guard in user metadata. This is only a delivery throttle, not an authorization claim.
+- Does not log passwords, access tokens or email contents.
+
+### Configuration and scope
+- Cloudflare Pages Preview requires `TECHNOVA_EMAIL_API_KEY`.
+- Uses the existing email Worker and existing Supabase Auth; no Worker code or Supabase settings are changed.
+- No Supabase schema, migrations, RLS, Auth settings, secrets or Production variables are changed.
+- No merge or Production deployment is included.
