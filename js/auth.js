@@ -72,7 +72,26 @@ function resetTechNovaCaptcha() {
 */
 window.__technovaGoogleProviderToken = null;
 
+async function sendTechNovaSecurityAlert(eventType, session) {
+  if (!session?.access_token || !['sign_in', 'password_changed'].includes(eventType)) return;
+  try {
+    await fetch('/api/security-alert', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ event: eventType }),
+      cache: 'no-store',
+      credentials: 'same-origin'
+    });
+  } catch (error) {
+    console.warn('TechNova security notification could not be requested:', error);
+  }
+}
+
 supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session?.access_token) {
+    void sendTechNovaSecurityAlert('sign_in', session);
+  }
+
 
   if (event === 'PASSWORD_RECOVERY') {
     technovaPasswordRecoveryReady = true;
@@ -889,6 +908,8 @@ async function submitPasswordReset(event) {
     return;
   }
 
+  const { data: { session: updatedSession } } = await supabaseClient.auth.getSession();
+  await sendTechNovaSecurityAlert('password_changed', updatedSession);
   technovaPasswordRecoveryReady = false;
   await supabaseClient.auth.signOut();
   document.querySelector('#passwordResetForm')?.setAttribute('hidden', '');

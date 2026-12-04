@@ -1493,29 +1493,20 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - No Supabase schema, migrations, RLS policies, Auth settings, email templates, Worker configuration, secrets or Production variables are changed. No merge or Production deployment is included.
 
 
----
+## 50. Account security alert emails
 
-## 51. Support ticket centre and email updates
+**Status:** Open draft PR [#77](https://github.com/Elliots-Boys/TechNova/pull/77), implemented on branch `feature/security-alert-emails` for Preview review. Not merged; no Production deployment.
 
-**Status:** Refreshed draft PR for Preview review on branch `feature/support-ticket-email-updates-refreshed`. Not merged; no Production deployment.
+### Events
+- Sends an email after a successful sign-in event from the TechNova authentication client.
+- Sends an email after a successful password change in Account Settings or the password-recovery page.
+- Uses the existing `technova-email` Worker templates `security_alert` and `password_changed`.
+- The Pages Function verifies the bearer session with Supabase and always sends to the email address belonging to that authenticated user.
+- Adds a per-event 30-second duplicate-notification guard in user metadata. This is only a delivery throttle, not an authorization claim.
+- Does not log passwords, access tokens or email contents.
 
-### User ticket centre
-- Adds `pages/support-tickets.html` for signed-in users to create tickets and view their own ticket history, status and administrator replies.
-- Uses the existing `public.tickets` table and its existing owner-scoped RLS policies. No schema change is included.
-- Adds a link from the Support page.
-
-### Administrator ticket management
-- Adds `pages/admin-tickets.html` for users with the existing `user_roles.role = 'admin'` permission.
-- Admins can review tickets, change status and save a reply using existing `status` and `admin_response` columns.
-- Adds a Support Tickets shortcut to the existing Admin Tools launcher.
-
-### Email delivery
-- Adds a same-origin Pages Function that verifies the signed-in user, checks ticket ownership for new-ticket confirmations, and checks the existing admin role for ticket updates.
-- The function looks up the ticket owner email server-side and sends through the existing `technova-email` Worker.
-- Adds Worker templates for ticket received, reply and status-change emails in `workers/technova-email/worker.js`. The Worker source is versioned in this PR but is not deployed by it.
-- Preview Pages requires `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) and `TECHNOVA_EMAIL_API_KEY`.
-- After review and merge, the Worker source update must be deployed separately with explicit approval before ticket emails can be delivered.
-
-### Scope
-- Uses the existing `tickets` table; no Supabase schema, migrations, RLS, Auth settings, secrets or Production variables are changed.
-- No Worker deployment, merge or Production deployment is included.
+### Configuration and scope
+- Cloudflare Pages Preview requires `TECHNOVA_EMAIL_API_KEY`.
+- Uses the existing email Worker and existing Supabase Auth; no Worker code or Supabase settings are changed.
+- No Supabase schema, migrations, RLS, Auth settings, secrets or Production variables are changed.
+- No merge or Production deployment is included.
