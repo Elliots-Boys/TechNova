@@ -8,6 +8,8 @@ const supabaseClient = window.supabase.createClient(
 */
 window.supabaseClient = supabaseClient;
 
+let technovaPasswordRecoveryReady = false;
+
 
 
 /* hCaptcha integration for Supabase email authentication. */
@@ -835,7 +837,6 @@ async function resetPassword(event) {
 /*
   PASSWORD RESET PAGE
 */
-let technovaPasswordRecoveryReady = false;
 
 function updatePasswordResetPageState() {
   const form = document.querySelector('#passwordResetForm');
