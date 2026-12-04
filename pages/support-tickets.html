@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My support tickets · TechNova</title><link rel="stylesheet" href="../css/style.css"><style>
+.st-page{max-width:980px;margin:0 auto;padding:48px 22px 80px}.st-card{background:linear-gradient(180deg,#0d1728,#09111e);border:1px solid #20324b;border-radius:18px;padding:24px;margin:16px 0}.st-form{display:grid;gap:13px}.st-form label{display:grid;gap:7px;font-weight:700}.st-form input,.st-form textarea{background:#08111e;color:#fff;border:1px solid #20324b;border-radius:10px;padding:12px;font:inherit}.st-form textarea{min-height:130px;resize:vertical}.st-ticket{border:1px solid #29415e;border-radius:14px;padding:18px;margin:12px 0;background:#0a1524}.st-ticket h3{margin:0 0 7px}.st-ticket p{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c6d9}.st-meta{font-size:13px;color:#91a0b7}.st-status{display:none;margin-top:12px;padding:12px;border-radius:10px}.st-status.show{display:block}.st-status.good{background:#0d2a22;border:1px solid #1d725d;color:#a9f3de}.st-status.bad{background:#27131a;border:1px solid #6b3040;color:#ffb7c5}
+</style></head><body><header><a class="brand" href="../index.html">✦ TECHNOVA</a><button id="menu" type="button">☰</button><nav><a href="../index.html">Home</a><a href="support.html">Support</a><a href="account.html">My account</a></nav></header><main class="st-page"><p class="eyebrow">SUPPORT CENTRE</p><h1>My support tickets</h1><p class="lead">Send a request to the TechNova team and follow its progress here. We'll email you when the ticket is received or updated.</p><section class="st-card"><h2>Create a support ticket</h2><form id="ticketForm" class="st-form"><label>Subject<input id="ticketSubject" maxlength="200" required></label><label>Describe the issue<textarea id="ticketMessage" maxlength="10000" required></textarea></label><button id="ticketSubmit" class="btn primary" type="submit">Submit ticket</button></form><div id="ticketStatus" class="st-status" role="status" aria-live="polite"></div></section><section class="st-card"><h2>Your tickets</h2><div id="mySupportTickets">Loading your tickets…</div></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase-config.js"></script><script>
+const client=window.supabase.createClient(window.TECHNOVA_SUPABASE_URL,window.TECHNOVA_SUPABASE_PUBLISHABLE_KEY);
+const status=(msg,good=false)=>{const el=document.getElementById('ticketStatus');el.textContent=msg;el.className='st-status show '+(good?'good':'bad')};
+let currentUser=null;
+async function loadMyTickets(){
+ const root=document.getElementById('mySupportTickets');root.textContent='Loading your tickets…';
+ const {data,error}=await client.from('tickets').select('id,subject,message,status,priority,admin_response,created_at,updated_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){root.textContent='Your tickets could not be loaded: '+error.message;return}
+ if(!data?.length){root.textContent='You have not submitted any support tickets yet.';return}
+ root.replaceChildren(...data.map(ticket=>{
+  const card=document.createElement('article');card.className='st-ticket';
+  const title=document.createElement('h3');title.textContent='#'+ticket.id+' · '+ticket.subject;
+  const meta=document.createElement('p');meta.className='st-meta';meta.textContent='Status: '+ticket.status.replace('_',' ')+' · '+new Date(ticket.created_at).toLocaleString();
+  const message=document.createElement('p');message.textContent=ticket.message;
+  card.append(title,meta,message);
+  if(ticket.admin_response){const reply=document.createElement('p');reply.textContent='TechNova support: '+ticket.admin_response;card.append(reply)}
+  return card;
+ }));
+}
+document.addEventListener('DOMContentLoaded',async()=>{
+ document.getElementById('menu')?.addEventListener('click',()=>document.querySelector('header')?.classList.toggle('open'));
+ const {data:{user},error}=await client.auth.getUser();if(error||!user){location.href='login.html?next=support-tickets.html';return}currentUser=user;
+ await loadMyTickets();
+ document.getElementById('ticketForm').addEventListener('submit',async e=>{
+  e.preventDefault();const button=document.getElementById('ticketSubmit');button.disabled=true;button.textContent='Submitting…';
+  try{
+   const {data:ticket,error:insertError}=await client.from('tickets').insert({user_id:user.id,subject:document.getElementById('ticketSubject').value.trim(),message:document.getElementById('ticketMessage').value.trim()}).select('id,subject,message,status,created_at').single();
+   if(insertError)throw insertError;
+   const {data:{session}}=await client.auth.getSession();
+   let emailSent=false;
+   if(session?.access_token){try{const r=await fetch('../api/support-ticket-email',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({event:'created',ticket_id:ticket.id}),cache:'no-store',credentials:'same-origin'});emailSent=r.ok}catch{}}
+   e.target.reset();status(emailSent?'Ticket #'+ticket.id+' submitted. A confirmation email has been sent.':'Ticket #'+ticket.id+' was saved, but its confirmation email could not be sent.',true);await loadMyTickets();
+  }catch(error){status(error.message||'Your ticket could not be submitted.')}
+  finally{button.disabled=false;button.textContent='Submit ticket'}
+ });
+});
+</script></body></html>

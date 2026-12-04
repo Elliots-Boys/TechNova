@@ -1455,7 +1455,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 48. Fix account deletion password verification with hCaptcha
 
-**Status:** Implemented on branch `fix/account-deletion-captcha-verification` for Cloudflare Preview review. Not merged; no Production deployment.
+**Status:** Merged into `main` via PR #75. Preview/Production behaviour should be verified against the current Cloudflare deployment.
 
 ### Root cause
 - TechNova's normal email/password sign-in already passes an hCaptcha token to Supabase Auth.

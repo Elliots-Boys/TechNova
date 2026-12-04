@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support ticket management · TechNova</title><link rel="stylesheet" href="../css/style.css"><style>
+.at-page{max-width:1100px;margin:0 auto;padding:44px 22px 80px}.at-card{background:linear-gradient(180deg,#0d1728,#09111e);border:1px solid #20324b;border-radius:16px;padding:20px;margin:14px 0}.at-card h2{margin:0 0 8px}.at-meta{font-size:13px;color:#91a0b7}.at-card p{white-space:pre-wrap;overflow-wrap:anywhere}.at-controls{display:grid;grid-template-columns:220px 1fr;gap:12px;margin-top:14px}.at-controls select,.at-controls textarea{background:#08111e;color:#fff;border:1px solid #20324b;border-radius:9px;padding:11px;font:inherit}.at-controls textarea{min-height:100px}@media(max-width:650px){.at-controls{grid-template-columns:1fr}}
+</style></head><body><header><a class="brand" href="../index.html">✦ TECHNOVA</a><nav><a href="admin.html">Admin dashboard</a><a href="support.html">Support</a></nav></header><main class="at-page"><p class="eyebrow">ADMINISTRATION</p><h1>Support tickets</h1><p class="lead">Review requests, send replies and update ticket status. Users receive an email when you save a reply or change a status.</p><div id="adminTicketMessage" role="status" aria-live="polite"></div><div id="adminTickets">Checking administrator access…</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase-config.js"></script><script>
+const client=window.supabase.createClient(window.TECHNOVA_SUPABASE_URL,window.TECHNOVA_SUPABASE_PUBLISHABLE_KEY),root=document.getElementById('adminTickets'),message=document.getElementById('adminTicketMessage');
+function say(t){message.textContent=t}
+async function notify(event,ticketId,session){const r=await fetch('../api/support-ticket-email',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({event,ticket_id:ticketId}),cache:'no-store',credentials:'same-origin'});if(!r.ok){const data=await r.json().catch(()=>({}));throw new Error(data.error||'Email notification failed.')}}
+async function loadTickets(){
+ root.textContent='Loading tickets…';const {data,error}=await client.from('tickets').select('id,user_id,subject,message,status,priority,admin_response,created_at,updated_at').order('created_at',{ascending:false});
+ if(error){root.textContent='Tickets could not be loaded: '+error.message;return}
+ if(!data?.length){root.textContent='There are no support tickets yet.';return}
+ root.replaceChildren(...data.map(ticket=>{
+  const card=document.createElement('article');card.className='at-card';
+  const title=document.createElement('h2');title.textContent='#'+ticket.id+' · '+ticket.subject;
+  const meta=document.createElement('p');meta.className='at-meta';meta.textContent='User ID: '+ticket.user_id+' · '+ticket.priority+' priority · '+new Date(ticket.created_at).toLocaleString();
+  const body=document.createElement('p');body.textContent=ticket.message;
+  const controls=document.createElement('div');controls.className='at-controls';
+  const status=document.createElement('select');for(const [value,label] of [['open','Open'],['in_progress','In progress'],['resolved','Resolved'],['closed','Closed']]){const o=document.createElement('option');o.value=value;o.textContent=label;status.append(o)}status.value=ticket.status;
+  const reply=document.createElement('textarea');reply.maxLength=10000;reply.placeholder='Write a reply to the user…';reply.value=ticket.admin_response||'';
+  const save=document.createElement('button');save.className='btn primary';save.type='button';save.textContent='Save ticket update';
+  save.addEventListener('click',async()=>{
+   save.disabled=true;save.textContent='Saving…';
+   try{
+    const previousReply=ticket.admin_response||'',previousStatus=ticket.status,newReply=reply.value.trim(),newStatus=status.value;
+    const {data:{session}}=await client.auth.getSession();if(!session?.access_token)throw new Error('Your administrator session has expired.');
+    const {error:updateError}=await client.from('tickets').update({admin_response:newReply,status:newStatus}).eq('id',ticket.id);if(updateError)throw updateError;
+    let notification='Ticket saved.';
+    if(newReply&&newReply!==previousReply){await notify('reply',ticket.id,session);notification+=' Reply email sent.'}
+    else if(newStatus!==previousStatus){await notify('status',ticket.id,session);notification+=' Status email sent.'}
+    say(notification);await loadTickets();
+   }catch(error){say('Ticket was saved only if the update completed; email may not have sent. '+(error.message||''))}
+   finally{save.disabled=false;save.textContent='Save ticket update'}
+  });
+  controls.append(status,reply);card.append(title,meta,body,controls,save);return card;
+ }));
+}
+document.addEventListener('DOMContentLoaded',async()=>{
+ const {data:{user},error}=await client.auth.getUser();if(error||!user){location.href='login.html';return}
+ const {data:role,error:roleError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(roleError||role?.role!=='admin'){location.href='account.html';return}
+ await loadTickets();
+});
+</script></body></html>
