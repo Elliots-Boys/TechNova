@@ -7,7 +7,7 @@
 <section class="settings-card"><p class="eyebrow">SECURITY</p><h2>Change password</h2><p>Choose a new password for your TechNova account.</p><form id="passwordForm" class="settings-form"><label>New password<input id="newPassword" type="password" minlength="8" required></label><label>Confirm new password<input id="confirmPassword" type="password" minlength="8" required></label><div class="settings-actions"><button id="passwordBtn" class="btn primary" type="submit">Update password</button></div><div id="passwordStatus" class="status" role="status"></div></form></section>
 <section class="settings-card" id="passwordResetRequestSection"><p class="eyebrow">ACCOUNT RECOVERY</p><h2>Forgot your password?</h2><p>Send a secure password reset link to the email address registered to your TechNova account. The link opens the password reset page where you can choose and confirm a new password.</p><p class="small">Reset email will be sent to: <strong id="settingsPasswordResetEmail">Loading account email…</strong></p><div id="settingsPasswordResetCaptcha" style="margin:16px 0;min-height:78px" aria-label="Human verification"></div><div class="settings-actions"><button id="settingsPasswordResetBtn" class="btn primary" type="button">Send password reset email</button></div><div id="settingsPasswordResetStatus" class="status" role="status" aria-live="polite"></div></section>
 <section class="settings-card"><p class="eyebrow">NOTIFICATIONS & PREFERENCES</p><h2>Your preferences</h2><p>These preferences use the TechNova preferences service when available. Browser-only compact mode remains available as a fallback.</p><form id="preferencesForm" class="settings-form"><label>Theme<select id="theme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></label><label style="display:flex;align-items:center;gap:10px"><input id="emailNotifications" type="checkbox"> Email notifications</label><label style="display:flex;align-items:center;gap:10px"><input id="eventReminders" type="checkbox"> Event reminders</label><label style="display:flex;align-items:center;gap:10px"><input id="newsletter" type="checkbox"> TechNova newsletter</label><label style="display:flex;align-items:center;gap:10px"><input id="compactMode" type="checkbox"> Use compact event cards</label><div class="settings-actions"><button class="btn primary" type="submit">Save preferences</button><a class="btn" href="notifications.html">View notifications</a><a class="btn" href="saved-events.html">Saved events</a></div><div id="preferencesStatus" class="status" role="status"></div></form></section>
-<section class="settings-card" id="deleteAccountSection"><p class="eyebrow">DANGER ZONE</p><h2>Delete your account</h2><p>Request permanent deletion of your TechNova account. This action cannot be undone. Your profile and account access will be removed if Supabase can complete the deletion.</p><p class="small">To confirm, enter the email address on your account, your current password, and the word DELETE. Your password is used only to verify your identity and is not saved.</p><form id="deleteAccountForm" class="settings-form"><label>Account email<input id="deleteAccountEmail" type="email" autocomplete="email" required></label><label>Current password<input id="deleteAccountPassword" type="password" autocomplete="current-password" required></label><label>Type DELETE to confirm<input id="deleteAccountConfirm" type="text" autocomplete="off" required></label><div class="settings-actions"><button id="deleteAccountBtn" class="btn" type="submit" style="background:#6b1f2d;border-color:#a43a4b;color:#fff">Permanently delete account</button></div><div id="deleteAccountStatus" class="status" role="status" aria-live="polite"></div></form></section>
+<section class="settings-card" id="deleteAccountSection"><p class="eyebrow">DANGER ZONE</p><h2>Delete your account</h2><p>Request permanent deletion of your TechNova account. This action cannot be undone. Your profile and account access will be removed if Supabase can complete the deletion.</p><p class="small">To confirm, enter the email address on your account, your current password, and the word DELETE. Your password is used only to verify your identity and is not saved.</p><form id="deleteAccountForm" class="settings-form"><label>Account email<input id="deleteAccountEmail" type="email" autocomplete="email" required></label><label>Current password<input id="deleteAccountPassword" type="password" autocomplete="current-password" required></label><label>Type DELETE to confirm<input id="deleteAccountConfirm" type="text" autocomplete="off" required></label><p class="small">Complete the human verification check before confirming deletion.</p><div id="deleteAccountCaptcha" style="margin:16px 0;min-height:78px" aria-label="Human verification"></div><div class="settings-actions"><button id="deleteAccountBtn" class="btn" type="submit" style="background:#6b1f2d;border-color:#a43a4b;color:#fff">Permanently delete account</button></div><div id="deleteAccountStatus" class="status" role="status" aria-live="polite"></div></form></section>
 </main>
 <footer>© 2026 TechNova · Technology for what's next.</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase-config.js"></script><script src="../js/profile.js"></script><script src="../js/preferences.js"></script><script src="../js/script.js"></script><script>
 const client=window.supabase.createClient(window.TECHNOVA_SUPABASE_URL,window.TECHNOVA_SUPABASE_PUBLISHABLE_KEY);const show=(id,msg,good=false)=>{const e=document.getElementById(id);e.textContent=msg;e.className='status show'+(good?' good':' bad')};
@@ -25,9 +25,26 @@ function renderSettingsPasswordResetCaptcha(){
     'error-callback':()=>{settingsPasswordResetCaptchaToken=null;show('settingsPasswordResetStatus','Human verification could not load. Please refresh the page and try again.');}
   });
 }
-window.onTechNovaSettingsHCaptchaLoad=renderSettingsPasswordResetCaptcha;
-window.addEventListener('load',renderSettingsPasswordResetCaptcha);
-document.addEventListener('DOMContentLoaded',()=>{if(window.hcaptcha)renderSettingsPasswordResetCaptcha()});
+let deleteAccountCaptchaToken=null;
+let deleteAccountCaptchaWidget=null;
+function renderDeleteAccountCaptcha(){
+  const container=document.getElementById('deleteAccountCaptcha');
+  if(!container||!window.hcaptcha||deleteAccountCaptchaWidget!==null)return;
+  deleteAccountCaptchaWidget=window.hcaptcha.render(container,{
+    sitekey:SETTINGS_HCAPTCHA_SITEKEY,
+    theme:'dark',
+    callback:token=>{deleteAccountCaptchaToken=token;},
+    'expired-callback':()=>{deleteAccountCaptchaToken=null;},
+    'error-callback':()=>{deleteAccountCaptchaToken=null;show('deleteAccountStatus','Human verification could not load. Please refresh the page and try again.');}
+  });
+}
+function renderAllSettingsHCaptcha(){
+  renderSettingsPasswordResetCaptcha();
+  renderDeleteAccountCaptcha();
+}
+window.onTechNovaSettingsHCaptchaLoad=renderAllSettingsHCaptcha;
+window.addEventListener('load',renderAllSettingsHCaptcha);
+document.addEventListener('DOMContentLoaded',()=>{if(window.hcaptcha)renderAllSettingsHCaptcha()});
 document.addEventListener('DOMContentLoaded',async()=>{const header=document.querySelector('header'),menu=document.querySelector('#menu');menu?.addEventListener('click',()=>header?.classList.toggle('open'));const {data:{user}}=await client.auth.getUser();if(!user){location.href='login.html';return}
 document.getElementById('settingsPasswordResetEmail').textContent=user.email||'No email address available';
 document.getElementById('settingsPasswordResetBtn')?.addEventListener('click',async()=>{
@@ -57,8 +74,10 @@ deleteAccountForm?.addEventListener('submit',async e=>{
   const email=deleteAccountEmail.value.trim();
   const password=deleteAccountPassword.value;
   const confirmation=deleteAccountConfirm.value.trim();
+  const captchaToken=deleteAccountCaptchaToken;
   const button=deleteAccountBtn;
   if(confirmation!=='DELETE'){show('deleteAccountStatus','Type DELETE exactly to confirm account deletion.');return}
+  if(!captchaToken){show('deleteAccountStatus','Please complete the human verification check before deleting your account.');return}
   if(!window.confirm('Permanently delete your TechNova account? This cannot be undone.'))return;
   button.disabled=true;button.textContent='Deleting account…';
   try{
@@ -67,7 +86,7 @@ deleteAccountForm?.addEventListener('submit',async e=>{
     const response=await fetch('../api/delete-account',{
       method:'POST',
       headers:{'content-type':'application/json','authorization':`Bearer ${session.access_token}`},
-      body:JSON.stringify({email,password,confirmation}),
+      body:JSON.stringify({email,password,confirmation,captchaToken}),
       cache:'no-store',
       credentials:'same-origin'
     });
@@ -79,6 +98,9 @@ deleteAccountForm?.addEventListener('submit',async e=>{
     show('deleteAccountStatus',err.message||'Your account could not be deleted.');
     button.disabled=false;button.textContent='Permanently delete account';
     deleteAccountPassword.value='';
+  }finally{
+    deleteAccountCaptchaToken=null;
+    if(window.hcaptcha&&deleteAccountCaptchaWidget!==null)window.hcaptcha.reset(deleteAccountCaptchaWidget);
   }
 });
 });
