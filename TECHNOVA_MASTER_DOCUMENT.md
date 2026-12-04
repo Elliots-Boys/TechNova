@@ -1370,3 +1370,29 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Does not change the email Worker, Brevo template/sender, secrets, Cloudflare Production variables or confirmation-email hook.
 - Preview QA: complete a fresh signup, confirm the email, finish onboarding, verify the Pages Function returns success and the welcome email appears in Brevo, then verify dashboard navigation. Also test a simulated Pages Function failure and confirm the error remains visible with a retry available.
 - JavaScript syntax and static checks must pass before merge. No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 45. Account deletion from Settings
+
+**Status:** Prepared on branch `feature/account-deletion-settings` for Cloudflare Preview review. Not merged; no Production deployment.
+
+### User experience
+- Adds a Danger Zone section to `pages/settings.html`.
+- Requires the signed-in account email, current password, the exact word `DELETE`, and a final browser confirmation.
+- On success, clears the local Supabase session and redirects to the TechNova home page.
+- On failure, displays an error and does not claim the account was deleted.
+
+### Server-side security
+- Adds `functions/api/delete-account.js`; the browser never receives an administrative Supabase key.
+- The Pages Function verifies the bearer token with Supabase Auth, checks the submitted email against the authenticated user, re-verifies the current password, and checks that password verification returned the same user ID.
+- Only then does the server call the Supabase Auth Admin delete-user endpoint.
+- Enforces same-origin browser requests, JSON requests, no-store responses and explicit confirmation. Passwords are not stored or logged by this feature.
+
+### Required Preview configuration and limitations
+- Before testing, add a Cloudflare Pages **Preview** secret named `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) containing the project's server-side Supabase service-role/secret key. Never put this key in browser code, GitHub, or a public environment variable. Do not share the key in chat.
+- This PR does not alter database schema, migrations, RLS policies, Auth settings, Storage buckets, Worker configuration or Production variables.
+- Supabase may reject Auth deletion when related database records or owned Storage objects prevent deletion. The endpoint reports failure rather than claiming success; it does not attempt to delete user files or modify foreign-key behaviour.
+- Password re-verification supports email/password accounts. Provider-only accounts need a separate re-authentication flow.
+- Test only with a disposable Preview account. Verify wrong password, mismatched email, missing admin secret and Supabase deletion failure. No merge or Production deployment is performed by this PR.
