@@ -51,7 +51,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Do not intercept auth-critical scripts: the browser must use the current network copy.\n  if (isAuthCriticalScript(url)) return;\n\n  if (!isPublicStaticAsset(url, request)) return;
+  // Do not intercept auth-critical scripts: the browser must use the current network copy.
+  if (isAuthCriticalScript(url)) return;
+
+  if (!isPublicStaticAsset(url, request)) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
