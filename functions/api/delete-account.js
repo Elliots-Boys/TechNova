@@ -34,6 +34,9 @@ export async function onRequestPost({ request, env }) {
   if (!body || typeof body.email !== 'string' || typeof body.password !== 'string' || !body.password || body.password.length > 1024 || body.confirmation !== 'DELETE') {
     return json({ error: 'Enter your account email, current password and DELETE to confirm.' }, 400);
   }
+  if (typeof body.captchaToken !== 'string' || !body.captchaToken || body.captchaToken.length > 10000) {
+    return json({ error: 'Complete the human verification check before confirming your password.' }, 400);
+  }
 
   let authResponse;
   try {
@@ -56,11 +59,17 @@ export async function onRequestPost({ request, env }) {
     passwordResponse = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
       method: 'POST',
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ email: user.email, password: body.password }),
+      body: JSON.stringify({
+        email: user.email,
+        password: body.password,
+        gotrue_meta_security: { captcha_token: body.captchaToken }
+      }),
       cache: 'no-store'
     });
   } catch (_) { return json({ error: 'TechNova could not verify your password. Please try again.' }, 502); }
-  if (!passwordResponse.ok) return json({ error: 'The current password could not be verified. Check it and try again.' }, 403);
+  if (!passwordResponse.ok) {
+    return json({ error: 'Your password or human verification could not be verified. Check your password and complete the verification again.' }, 403);
+  }
 
   let verified;
   try { verified = await passwordResponse.json(); } catch (_) { return json({ error: 'TechNova received an invalid password-verification response.' }, 502); }
