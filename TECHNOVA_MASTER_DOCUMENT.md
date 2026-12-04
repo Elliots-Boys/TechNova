@@ -1455,7 +1455,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 48. Fix account deletion password verification with hCaptcha
 
-**Status:** Implemented on branch `fix/account-deletion-captcha-verification` for Cloudflare Preview review. Not merged; no Production deployment.
+**Status:** Merged into `main` via PR #75. Preview/Production behaviour should be verified against the current Cloudflare deployment.
 
 ### Root cause
 - TechNova's normal email/password sign-in already passes an hCaptcha token to Supabase Auth.
@@ -1481,7 +1481,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 49. Email-confirmed account deletion
 
-**Status:** Implemented on branch `fix/account-deletion-email-confirmation` for Preview review. Not merged; no Production deployment.
+**Status:** Merged into `main` via PR #76. Preview/Production behaviour should be verified against the current Cloudflare deployment.
 
 - Account Settings collects the account email, exact `DELETE` confirmation and hCaptcha challenge.
 - A same-origin Pages Function validates the signed-in user and matching email, then creates a short-lived deletion request. It stores only a SHA-256 hash and expiry in server-controlled Supabase `app_metadata`.
@@ -1491,3 +1491,31 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Request expires after 10 minutes; the Supabase magic link is one-time. Admin credentials remain server-side.
 - Preview requires the existing `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) secret and the Preview hostname in Supabase Auth Redirect URLs and hCaptcha.
 - No Supabase schema, migrations, RLS policies, Auth settings, email templates, Worker configuration, secrets or Production variables are changed. No merge or Production deployment is included.
+
+
+---
+
+## 51. Support ticket centre and email updates
+
+**Status:** Refreshed draft PR for Preview review on branch `feature/support-ticket-email-updates-refreshed`. Not merged; no Production deployment.
+
+### User ticket centre
+- Adds `pages/support-tickets.html` for signed-in users to create tickets and view their own ticket history, status and administrator replies.
+- Uses the existing `public.tickets` table and its existing owner-scoped RLS policies. No schema change is included.
+- Adds a link from the Support page.
+
+### Administrator ticket management
+- Adds `pages/admin-tickets.html` for users with the existing `user_roles.role = 'admin'` permission.
+- Admins can review tickets, change status and save a reply using existing `status` and `admin_response` columns.
+- Adds a Support Tickets shortcut to the existing Admin Tools launcher.
+
+### Email delivery
+- Adds a same-origin Pages Function that verifies the signed-in user, checks ticket ownership for new-ticket confirmations, and checks the existing admin role for ticket updates.
+- The function looks up the ticket owner email server-side and sends through the existing `technova-email` Worker.
+- Adds Worker templates for ticket received, reply and status-change emails in `workers/technova-email/worker.js`. The Worker source is versioned in this PR but is not deployed by it.
+- Preview Pages requires `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) and `TECHNOVA_EMAIL_API_KEY`.
+- After review and merge, the Worker source update must be deployed separately with explicit approval before ticket emails can be delivered.
+
+### Scope
+- Uses the existing `tickets` table; no Supabase schema, migrations, RLS, Auth settings, secrets or Production variables are changed.
+- No Worker deployment, merge or Production deployment is included.
