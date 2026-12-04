@@ -658,7 +658,7 @@ async function signUp(event) {
   );
 
   const pendingWelcomeNonce = crypto.randomUUID();
-  const confirmationUrl = new URL(getAuthReturnUrl());
+  const confirmationUrl = new URL('/pages/onboarding.html', window.location.origin);
   confirmationUrl.searchParams.set('technova_welcome_nonce', pendingWelcomeNonce);
 
   const { error } =
