@@ -1449,3 +1449,29 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Verify the email arrives and its link opens the password reset page on the same Preview hostname.
 - Set and confirm a new password, then verify login succeeds with the new password.
 - Confirm the existing change-password form, profile editing, preferences and account deletion UI remain intact.
+
+
+---
+
+## 48. Fix account deletion password verification with hCaptcha
+
+**Status:** Implemented on branch `fix/account-deletion-captcha-verification` for Cloudflare Preview review. Not merged; no Production deployment.
+
+### Root cause
+- TechNova's normal email/password sign-in already passes an hCaptcha token to Supabase Auth.
+- The account deletion Pages Function re-authenticated the user's password through the Supabase password-grant endpoint but omitted the CAPTCHA metadata.
+- When Supabase CAPTCHA protection is enabled, that re-authentication request can be rejected even when the password is correct. The endpoint previously displayed the generic password-verification error.
+
+### Changes
+- Adds a separate hCaptcha widget to the account deletion form; it does not reuse the reset-email widget's one-time token.
+- Sends the deletion challenge token to the same-origin Pages Function.
+- The Pages Function validates the token is present and passes it to Supabase Auth using `gotrue_meta_security.captcha_token`, matching the request format used by the Supabase Auth client.
+- Keeps current-password reauthentication, matching account email, exact `DELETE` confirmation, same-origin checks and server-side admin deletion intact.
+- The CAPTCHA token is reset after each deletion attempt. Passwords and CAPTCHA tokens are not logged or persisted.
+
+### Configuration and QA
+- The existing hCaptcha site configuration must allow the Cloudflare Preview hostname used for testing.
+- Test on Preview with a disposable email/password account: complete the deletion CAPTCHA, enter the correct current password and exact confirmation word, then verify the server confirms deletion.
+- Also test missing/expired CAPTCHA, incorrect password, mismatched email, missing admin secret and a Supabase deletion failure.
+- No Supabase schema, migrations, RLS policies, Auth settings, Worker configuration, secrets or Production variables are changed.
+- No merge or Production deployment is performed by this PR.
