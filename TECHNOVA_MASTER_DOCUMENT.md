@@ -1481,7 +1481,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 51. Support ticket centre and email updates
 
-**Status:** Implemented on branch `feature/support-ticket-email-updates` for Preview review. Not merged; no Production deployment.
+**Status:** Open draft PR [#78](https://github.com/Elliots-Boys/TechNova/pull/78), implemented on branch `feature/support-ticket-email-updates` for Preview review. Not merged; no Production deployment.
 
 ### User ticket centre
 - Adds `pages/support-tickets.html` for signed-in users to create tickets and view their own ticket history, status and administrator replies.
