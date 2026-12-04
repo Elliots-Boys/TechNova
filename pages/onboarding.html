@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="Set up your TechNova profile.">
+<title>Welcome to TechNova · Set up your profile</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.onboarding{max-width:760px;margin:48px auto 80px;padding:0 18px}.onboarding-card{padding:clamp(22px,4vw,38px);border:1px solid #294969;border-radius:24px;background:linear-gradient(155deg,#10243a,#091522);box-shadow:0 22px 65px #0005}.onboarding-kicker{color:#70dfff;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.onboarding h1{font-size:clamp(34px,6vw,54px);margin:10px 0}.onboarding-intro{color:#aebfd2;line-height:1.6}.onboarding-form{display:grid;gap:18px;margin-top:26px}.onboarding-field{display:grid;gap:7px}.onboarding-field label,.onboarding-label{font-weight:750;color:#e5eef9}.onboarding-field input,.onboarding-field textarea,.onboarding-field select{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #29415e;border-radius:11px;background:#07101c;color:#e5eef9;font:inherit}.onboarding-field textarea{min-height:110px;resize:vertical}.onboarding-help{color:#91a0b7;font-size:12px;line-height:1.5}.avatar-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.avatar-preview{width:88px;height:88px;object-fit:cover;border-radius:22px;border:2px solid #42d7ff;background:#10243a}.avatar-upload{display:grid;gap:6px}.onboarding-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.onboarding-submit{border:0;border-radius:11px;padding:13px 20px;background:linear-gradient(110deg,#28bde9,#8b7aff);color:#06111e;font:inherit;font-weight:850;cursor:pointer}.onboarding-submit:disabled{opacity:.55;cursor:wait}.onboarding-status{min-height:22px;color:#aebfd2;font-size:13px}.onboarding-status.error{color:#ffb4bf}.onboarding-privacy{padding:12px 14px;border:1px solid #28445f;border-radius:12px;background:#0b1a2a;color:#9fb2ca;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">✦ TECHNOVA</a><nav><a href="../index.html">Home</a></nav></header>
+<main class="onboarding">
+<section class="onboarding-card">
+<p class="onboarding-kicker">YOUR TECHNOVA PROFILE</p>
+<h1>Let's make it yours.</h1>
+<p class="onboarding-intro">Your email is confirmed. Finish these few details to personalise your profile and open your dashboard.</p>
+<form id="onboardingForm" class="onboarding-form">
+<div class="onboarding-field"><label for="displayName">What should we call you?</label><input id="displayName" name="displayName" maxlength="60" autocomplete="nickname" required><small class="onboarding-help">This is the name shown around TechNova.</small></div>
+<div class="onboarding-field"><span class="onboarding-label">Choose a profile picture</span><div class="avatar-row"><img id="avatarPreview" class="avatar-preview" alt="Your selected profile picture" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' rx='20' fill='%23173b59'/%3E%3Ctext x='48' y='60' text-anchor='middle' font-size='42' fill='%2370e5ff'%3E%E2%98%BA%3C/text%3E%3C/svg%3E"><div class="avatar-upload"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="onboarding-help">Choose a JPG, PNG or WebP image. It will be resized before saving.</small></div></div></div>
+<div class="onboarding-field"><label for="bio">A little about you</label><textarea id="bio" name="bio" maxlength="240" placeholder="Tell the community a little about your interests…"></textarea><small class="onboarding-help">Optional · Up to 240 characters.</small></div>
+<div class="onboarding-field"><label for="referralSource">How did you find TechNova?</label><select id="referralSource" name="referralSource" required><option value="">Choose an answer</option><option value="Search engine">Search engine</option><option value="Social media">Social media</option><option value="Friend or family">Friend or family</option><option value="School or college">School or college</option><option value="Another website">Another website</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option></select></div>
+<p class="onboarding-privacy">Your profile details are saved to your TechNova account. Your “How did you find TechNova?” answer is stored with your account metadata and is not displayed publicly.</p>
+<div class="onboarding-actions"><button id="completeOnboarding" class="onboarding-submit" type="submit">Complete setup →</button><span id="onboardingStatus" class="onboarding-status" role="status" aria-live="polite"></span></div>
+</form>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js?v=3"></script>
+<script src="../js/profile.js"></script>
+<script src="../js/welcome-email.js?v=3"></script>
+<script src="../js/onboarding.js?v=1"></script>
+</body>
+</html>

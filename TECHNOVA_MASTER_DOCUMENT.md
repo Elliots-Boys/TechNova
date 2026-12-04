@@ -1269,3 +1269,59 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - See `docs/technova-ai-pr7-qa.md` for the Preview checklist.
 - JavaScript syntax and static checks are run before merge; full browser testing remains required.
 - No merge or Production deployment is performed by this PR.
+
+
+---
+
+## 41. Automatic TechNova welcome emails
+
+**Status:** Implemented on branch `feature/technova-welcome-email`; draft PR #68 is open for Preview review ([PR #68](https://github.com/Elliots-Boys/TechNova/pull/68)). No merge or Production deployment has been performed.
+
+### Behaviour
+- Email signup generates a per-signup random nonce and stores it in that new account's Supabase Auth user metadata.
+- The nonce is carried through the email-confirmation redirect. The browser listener only attempts delivery when the confirmed session contains the exact nonce from that redirect; ordinary restored sessions and routine sign-ins cannot trigger a welcome email.
+- The Pages Function independently verifies the bearer access token with Supabase Auth and checks that the submitted nonce exactly matches the authenticated user's server-returned metadata before sending.
+- The Function sends only to the verified email address returned by Supabase for that authenticated user; it never accepts a recipient email from the browser.
+- The Function sends the existing `welcome` template through the existing `technova-email` Worker `/send` endpoint and Brevo.
+- Only accounts created within the previous seven days with a confirmed email are eligible.
+- A per-user Supabase Auth user-metadata marker records `sending`, `sent` or `failed` to prevent routine duplicate sends without adding a database table or migration.
+
+### Configuration and security
+- The Cloudflare Pages **Preview** environment needs a secret named `TECHNOVA_EMAIL_API_KEY`, using the same value already configured on the `technova-email` Worker. This secret must remain server-side.
+- Do not add the secret to browser code, repository files, or the Production Pages environment as part of this PR.
+- The existing Worker, Brevo sender configuration, Supabase Send Email Hook, database schema, RLS policies and existing signup/confirmation email flow are unchanged.
+- No Supabase migration or settings change is required.
+
+### Limitations and QA
+- Metadata-based duplicate protection is best-effort, not a transactional database lock. A rare interruption between successful email delivery and saving the final `sent` marker can require log inspection before retrying.
+- The seven-day eligibility window accommodates delayed confirmation while avoiding welcome emails to long-standing accounts.
+- See `docs/technova-welcome-email-qa.md` for Preview configuration and test steps, including testing while a different account is already signed in.
+- No merge or Production deployment is performed by this PR.
+
+---
+
+## 42. TechNova onboarding, dashboard simplification and AI consolidation
+
+**Status:** Implemented on stacked branch `feature/technova-onboarding-dashboard-ai`; draft PR targets PR #68's branch so the welcome-email foundation remains an explicit dependency. No merge or Production deployment.
+
+### Signup and onboarding
+- Email-confirmation redirects now land on `/pages/onboarding.html` while preserving the configured site origin and the signup-specific nonce.
+- The onboarding page requires the current signed-in session to carry the same signup nonce before allowing profile completion.
+- Users choose a display name, upload a profile picture (resized to a small JPEG in the browser), add an optional bio and select how they found TechNova.
+- Display name, avatar and bio use the existing `profiles` columns. The referral answer and onboarding-completion timestamp are stored in the authenticated user's existing Auth user metadata. No new database columns or migration are introduced.
+- The welcome-email browser helper no longer sends automatically on confirmation or ordinary sign-in. It exposes a deliberate `sendAfterOnboarding` action which is called after profile and Auth metadata updates succeed.
+- The Pages Function independently requires the onboarding-completion marker in the verified Auth user metadata, in addition to its existing access-token and signup-nonce checks. The recipient remains the email address returned by Supabase Auth for the verified user.
+- After profile save and the welcome-email request, the user is sent to the dashboard. If email delivery fails, the dashboard still opens and a session notice is retained for a future UI follow-up.
+
+### Dashboard and AI
+- Removes the Desktop launch action and retires the former Desktop URL with a redirect to the dashboard; existing unrelated dashboard workspace scripts are retained.
+- Removes the duplicate legacy wordbank assistant embedded in the dashboard and replaces its prominent quick access with a clearer three-destination start area for TechNova AI, Events and Tools.
+- Replaces the former `ai-assistant.html` legacy assistant with the full Cloudflare Workers AI experience previously served from `technova-ai.html`, preserving its existing client script, conversation/project/memory controls, attachments, data analysis and cloud sync.
+- The old `technova-ai.html` address redirects to the consolidated `ai-assistant.html` address to preserve old links.
+
+### Dependencies, limits and QA
+- This PR is stacked on PR #68 and should be retargeted to `main` only after PR #68 is merged. Until then, the PR base is `feature/technova-welcome-email`.
+- Supabase redirect allow-list must permit the existing site origin's `/pages/onboarding.html` callback. This PR does not change Supabase Auth URL settings.
+- Profile pictures are resized and stored as a data URL in the existing `profiles.avatar_url` text field; this avoids a Storage bucket or schema change but increases the profile row size modestly.
+- See `docs/technova-onboarding-dashboard-ai-qa.md` for the Preview checklist. Full browser and email tests remain required.
+- No Supabase migration, schema, RLS, Worker, secret, billing, Production configuration, merge or Production deployment is performed.
