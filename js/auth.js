@@ -72,6 +72,12 @@ window.__technovaGoogleProviderToken = null;
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
 
+  if (event === 'PASSWORD_RECOVERY') {
+    technovaPasswordRecoveryReady = true;
+    updatePasswordResetPageState();
+    showAuthMessage('Password reset link verified. You can now choose a new password.', true);
+  }
+
   if (
     session?.provider_token &&
     session?.user?.app_metadata?.provider === 'google'
@@ -796,111 +802,90 @@ async function signIn(event) {
 
 
 /*
-  PASSWORD RESET
+  PASSWORD RESET EMAIL
 */
 async function resetPassword(event) {
-
   event?.preventDefault();
 
-
-  const email =
-    document.querySelector('#email')
-      ?.value.trim() || '';
-
-
+  const email = document.querySelector('#email')?.value.trim() || '';
   if (!email) {
-
-    showAuthMessage(
-      'Enter your email address first, then choose Forgot password.'
-    );
-
+    showAuthMessage('Enter your email address first, then choose Forgot password.');
     return;
-
   }
-
 
   const captchaToken = getTechNovaCaptchaToken();
   if (!captchaToken) return;
 
-  const { error } =
-    await supabaseClient.auth.resetPasswordForEmail(
-      email,
-      {
-        redirectTo: `${location.origin}/pages/login.html?reset=1`,
-        captchaToken
-      }
-    );
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: `${location.origin}/pages/password-reset.html`,
+    captchaToken
+  });
 
   resetTechNovaCaptcha();
 
-
   if (error) {
-
-    showAuthMessage(
-      error.message
-    );
-
+    showAuthMessage(error.message || 'A password reset email could not be sent.');
     return;
-
   }
 
-
-  showAuthMessage(
-    'Password reset instructions have been sent to your email.',
-    true
-  );
-
+  showAuthMessage('If an account exists for that email, password reset instructions have been sent.', true);
 }
 
 
 /*
-  FINISH PASSWORD RESET
+  PASSWORD RESET PAGE
 */
-async function finishPasswordReset() {
+let technovaPasswordRecoveryReady = false;
 
-  if (
-    !new URLSearchParams(location.search)
-      .has('reset')
-  ) {
+function updatePasswordResetPageState() {
+  const form = document.querySelector('#passwordResetForm');
+  const notice = document.querySelector('#passwordResetNotice');
+  if (!form || !notice) return;
+
+  form.hidden = !technovaPasswordRecoveryReady;
+  notice.textContent = technovaPasswordRecoveryReady
+    ? 'Choose a new password for your TechNova account.'
+    : 'Open the password reset link from your email to continue.';
+}
+
+async function submitPasswordReset(event) {
+  event?.preventDefault();
+
+  if (!technovaPasswordRecoveryReady) {
+    showAuthMessage('This reset link is not active. Request a new password reset email and open its link.');
     return;
   }
 
-
-  const password =
-    window.prompt(
-      'Enter your new TechNova password (at least 8 characters):'
-    );
-
-
-  if (!password) {
-    return;
-  }
-
+  const password = document.querySelector('#newPassword')?.value || '';
+  const confirmation = document.querySelector('#confirmPassword')?.value || '';
+  const button = document.querySelector('#passwordResetBtn');
 
   if (password.length < 8) {
-
-    showAuthMessage(
-      'Your new password must be at least 8 characters.'
-    );
-
+    showAuthMessage('Your new password must be at least 8 characters.');
     return;
-
   }
 
+  if (password !== confirmation) {
+    showAuthMessage('The passwords do not match. Please check both fields.');
+    return;
+  }
 
-  const { error } =
-    await supabaseClient.auth.updateUser({
-      password
-    });
+  setBusy(button, true, 'Update password');
 
+  const { error } = await supabaseClient.auth.updateUser({ password });
 
-  showAuthMessage(
-    error
-      ? error.message
-      : 'Your password has been updated. You can now log in.',
-    !error
-  );
+  if (error) {
+    setBusy(button, false, 'Update password');
+    showAuthMessage(error.message || 'Your password could not be updated.');
+    return;
+  }
 
+  technovaPasswordRecoveryReady = false;
+  await supabaseClient.auth.signOut();
+  document.querySelector('#passwordResetForm')?.setAttribute('hidden', '');
+  document.querySelector('#passwordResetSuccessLink')?.removeAttribute('hidden');
+  showAuthMessage('Your password has been updated successfully. You can now log in using your new password.', true);
+  updatePasswordResetPageState();
 }
 
 
@@ -1620,14 +1605,17 @@ document.addEventListener(
 
 
     /*
-      Password reset
+      Password reset request and completion
     */
     document
       .querySelector('#forgotPassword')
-      ?.addEventListener(
-        'click',
-        resetPassword
-      );
+      ?.addEventListener('click', resetPassword);
+
+    document
+      .querySelector('#passwordResetForm')
+      ?.addEventListener('submit', submitPasswordReset);
+
+    updatePasswordResetPageState();
 
 
     /*
@@ -1654,11 +1642,6 @@ document.addEventListener(
 
     }
 
-
-    /*
-      Password reset
-    */
-    finishPasswordReset();
 
   }
 );
