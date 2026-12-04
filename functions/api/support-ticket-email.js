@@ -25,7 +25,7 @@ export async function onRequestPost({request,env}){
   let roles;try{roles=await getJson(SUPABASE_URL+'/rest/v1/user_roles?user_id=eq.'+encodeURIComponent(user.id)+'&select=role&limit=1',headers)}catch{return json({error:'Administrator permissions could not be verified.'},403)}
   if(!Array.isArray(roles)||roles[0]?.role!=='admin')return json({error:'Only administrators can send ticket update notifications.'},403);
  }
- let owner;try{owner=await getJson(SUPABASE_URL+'/auth/v1/admin/users/'+encodeURIComponent(ticket.user_id),headers)}catch{return json({error:'The ticket owner's account could not be verified.'},502)}
+ let owner;try{owner=await getJson(SUPABASE_URL+'/auth/v1/admin/users/'+encodeURIComponent(ticket.user_id),headers)}catch{return json({error:"The ticket owner's account could not be verified."},502)}
  const ownerUser=owner?.user||owner;if(!ownerUser?.email)return json({error:'The ticket owner does not have a verified email address.'},400);
  const template=event==='created'?'support_ticket_created':event==='reply'?'support_ticket_reply':'support_ticket_status';
  const details=[
