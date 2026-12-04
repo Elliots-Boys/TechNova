@@ -498,7 +498,6 @@ Before making a TechNova change:
 
 **When uncertain, preserve the existing implementation and ask before changing infrastructure, Supabase, authentication, the dashboard, or production.**
 
-
 ## 18. Personal dashboard command-centre enhancement (PR #40)
 
 The user clarified that the dashboard is the signed-in landing page for TechNova, not a replacement for the rest of the website. All existing public/member pages and the normal site navigation must remain available. The personal dashboard is being expanded as a command centre while the separate administrator dashboard remains separate.
@@ -997,8 +996,7 @@ The first reliability update changed `js/technova-ai.js` but retained the same `
 
 Combines the first two agreed feature groups into the first of four planned TechNova AI PRs.
 
-- Adds Markdown rendering for assistant responses, including headings, paragraphs, lists, tables, blockquotes, links and inline code.
-- Adds syntax highlighting for fenced code blocks and individual code-copy controls.
+- Adds Markdown rendering for assistant responses, including headings, paragraphs, lists, tables, blockquotes, links and inline code.- Adds syntax highlighting for fenced code blocks and individual code-copy controls.
 - Sanitises rendered Markdown with DOMPurify. User messages continue to render as plain text. If the formatting libraries cannot load, assistant messages fall back to plain text.
 - Adds Copy response, Edit user message, Regenerate latest answer and Stop generation controls.
 - Editing a prior user message removes later messages in that conversation and resends the revised prompt.
@@ -1325,3 +1323,27 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Profile pictures are resized and stored as a data URL in the existing `profiles.avatar_url` text field; this avoids a Storage bucket or schema change but increases the profile row size modestly.
 - See `docs/technova-onboarding-dashboard-ai-qa.md` for the Preview checklist. Full browser and email tests remain required.
 - No Supabase migration, schema, RLS, Worker, secret, billing, Production configuration, merge or Production deployment is performed.
+
+---
+
+## 43. Authentication script service-worker cache fix (PR #70)
+
+**Status:** Prepared on branch `fix/auth-service-worker-cache-v14` for Preview review. Not merged; no Production deployment is authorised by this change.
+
+### Problem addressed
+- The service worker previously kept cache name `technova-public-shell-v13` and served cached JavaScript before checking the network.
+- The signup page continued to request the same `auth.js` query-string version used before the onboarding redirect was introduced.
+- A browser holding the older cached `auth.js` could therefore submit the previous dashboard confirmation redirect even after the updated site had deployed.
+
+### Changes
+- Bumps the public shell cache to `technova-public-shell-v14`, causing activation to remove the previous versioned cache.
+- Excludes `auth.js`, `supabase-config.js`, `onboarding.js` and `welcome-email.js` from service-worker interception so the browser obtains the current network response rather than a cache-first copy.
+- Changes the signup page's `auth.js` query version to `onboarding-redirect-1` to invalidate an already cached URL.
+- Leaves cache-first behaviour in place for other eligible public static assets.
+
+### Scope and verification
+- No signup/authentication logic, Supabase settings/schema/data, Cloudflare Worker, secrets, billing configuration or Production environment variables are changed.
+- Verify in the Cloudflare Preview deployment that a fresh email signup confirmation lands on `/pages/onboarding.html`, that onboarding completes, and that the existing login/sign-out flows still work.
+- Check that the activated service worker uses cache v14 and that authentication-critical scripts are fetched without service-worker caching.
+- This PR does not configure the separately required Production Pages secret `TECHNOVA_EMAIL_API_KEY`.
+- No merge or Production deployment is performed by this PR.

@@ -1,4 +1,4 @@
-const CACHE = 'technova-public-shell-v13';
+const CACHE = 'technova-public-shell-v14';
 const CORE = [
   './offline.html',
   './index.html',
@@ -19,6 +19,14 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
+
+// Authentication and onboarding scripts must always be fetched from the network.
+// They control signup confirmation redirects and account-specific onboarding state;
+// serving an older cache-first copy can send a newly confirmed user to the wrong page.
+function isAuthCriticalScript(url) {
+  return url.origin === self.location.origin &&
+    /^\/js\/(?:auth|supabase-config|onboarding|welcome-email)\.js$/i.test(url.pathname);
+}
 
 function isPublicStaticAsset(url, request) {
   if (url.origin !== self.location.origin) return false;
@@ -42,6 +50,9 @@ self.addEventListener('fetch', event => {
     }));
     return;
   }
+
+  // Do not intercept auth-critical scripts: the browser must use the current network copy.
+  if (isAuthCriticalScript(url)) return;
 
   if (!isPublicStaticAsset(url, request)) return;
 
