@@ -1347,3 +1347,26 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Check that the activated service worker uses cache v14 and that authentication-critical scripts are fetched without service-worker caching.
 - This PR does not configure the separately required Production Pages secret `TECHNOVA_EMAIL_API_KEY`.
 - No merge or Production deployment is performed by this PR.
+
+---
+
+## 44. Onboarding welcome-email trigger and error handling (PR #71)
+
+**Status:** Prepared on branch `fix/onboarding-welcome-email-pr71` for Cloudflare Preview review. Not merged; no Production deployment.
+
+### Problem addressed
+- The onboarding submit handler passed the full Supabase session to `sendAfterOnboarding`, although the helper requires the signup nonce string.
+- The onboarding handler saved a completion timestamp but did not set the boolean `technova_onboarding_completed` flag required by both the browser helper and Pages Function.
+- The handler checked `emailResult.ok`, although the helper returns `success`; it could therefore redirect without accurately reporting a failed welcome-email request.
+
+### Changes
+- Sets `technova_onboarding_completed: true` alongside the existing completion timestamp in the authenticated user's existing Auth metadata.
+- Passes the exact signup nonce from the onboarding confirmation URL to `sendAfterOnboarding`.
+- Checks the helper's `success` result. On failure, keeps the user on onboarding, displays the returned error and re-enables the button for a retry. On success, displays confirmation before opening the dashboard.
+- Leaves the existing Pages Function's server-side token, account, nonce, completion, eligibility and recipient checks intact.
+
+### Scope and QA
+- Uses existing profile columns and Supabase Auth user metadata only. No Supabase migration, schema, RLS, settings or data changes.
+- Does not change the email Worker, Brevo template/sender, secrets, Cloudflare Production variables or confirmation-email hook.
+- Preview QA: complete a fresh signup, confirm the email, finish onboarding, verify the Pages Function returns success and the welcome email appears in Brevo, then verify dashboard navigation. Also test a simulated Pages Function failure and confirm the error remains visible with a retry available.
+- JavaScript syntax and static checks must pass before merge. No merge or Production deployment is performed by this PR.

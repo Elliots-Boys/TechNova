@@ -85,25 +85,35 @@
           display_name: displayName,
           avatar_url: avatarUrl,
           technova_referral_source: referralSource,
+          technova_onboarding_completed: true,
           technova_onboarding_completed_at: new Date().toISOString()
         }
       });
       if (metadataError) throw metadataError;
+
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
-      const session = sessionData.session || { ...currentSession, user: updated.user };
+      currentSession = sessionData.session || { ...currentSession, user: updated.user };
+
       status('Profile saved. Sending your welcome email…');
-      let emailResult = null;
-      if (window.TechNovaWelcomeEmail?.sendAfterOnboarding) {
-        emailResult = await window.TechNovaWelcomeEmail.sendAfterOnboarding(session);
+      if (!window.TechNovaWelcomeEmail?.sendAfterOnboarding) {
+        throw new Error('The welcome email service is unavailable. Please refresh the page and try again.');
       }
-      if (emailResult && !emailResult.ok) {
-        sessionStorage.setItem('technova_welcome_email_notice', 'Your profile is ready, but the welcome email could not be sent yet.');
+
+      const emailResult = await window.TechNovaWelcomeEmail.sendAfterOnboarding(signupNonce);
+      if (!emailResult?.success) {
+        const reason = emailResult?.error || 'The email service did not confirm delivery.';
+        status(`Your profile has been saved, but the welcome email was not sent: ${reason} Please try again.`, true);
+        button.disabled = false;
+        button.textContent = 'Retry welcome email →';
+        return;
       }
+
+      status('Your profile is ready and your welcome email has been sent. Opening your dashboard…');
       location.replace('dashboard.html?onboarding=complete');
     } catch (error) {
       console.error('TechNova onboarding failed:', error);
-      status(error.message || 'We could not save your profile. Please try again.', true);
+      status(error.message || 'We could not complete setup. Please try again.', true);
       button.disabled = false;
     }
   });
