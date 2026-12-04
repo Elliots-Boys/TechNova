@@ -92,6 +92,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const signupNonce = user?.user_metadata?.technova_signup_nonce;
+  const onboardingComplete = user?.user_metadata?.technova_onboarding_completed === true;
   if (
     !user?.id ||
     !requestBody?.signupNonce ||
@@ -99,6 +100,10 @@ export async function onRequestPost({ request, env }) {
     requestBody.signupNonce !== signupNonce
   ) {
     return json({ error: 'This session does not match the pending signup.' }, 403);
+  }
+
+  if (!onboardingComplete) {
+    return json({ error: 'Complete your TechNova profile before requesting the welcome email.' }, 403);
   }
 
   if (!user.email || !(user.email_confirmed_at || user.confirmed_at)) {
