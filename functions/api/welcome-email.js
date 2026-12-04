@@ -114,6 +114,10 @@ export async function onRequestPost({ request, env }) {
   const metadata = user.user_metadata && typeof user.user_metadata === 'object'
     ? user.user_metadata
     : {};
+  if (!metadata.technova_onboarding_completed_at) {
+    return json({ error: 'Complete your TechNova profile before requesting the welcome email.' }, 403);
+  }
+
   const welcomeStatus = metadata.technova_welcome_email_status;
   const startedAt = Date.parse(metadata.technova_welcome_email_started_at || '');
 
