@@ -1422,3 +1422,30 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Verify the email opens the new password reset page and enables the form only after the recovery link is validated.
 - Test mismatched passwords, a password shorter than eight characters, an invalid/expired link, and a successful update followed by login with the new password.
 - Confirm existing email login, OAuth login, signup, and onboarding flows still work.
+
+
+---
+
+## 47. Password reset email request from Account Settings
+
+**Status:** Implemented on branch `feature/settings-password-reset-request` for Cloudflare Preview review. Not merged; no Production deployment.
+
+### User experience
+- Adds an **Account Recovery** section to `pages/settings.html`.
+- Displays the email address of the currently authenticated account and sends the reset request to that address; users do not need to type or remember it.
+- Uses the existing TechNova hCaptcha site configuration before requesting the reset email.
+- The Supabase Auth reset email redirects to `/pages/password-reset.html`, where the secure recovery session enables the new-password and confirmation form introduced in PR #73.
+- Displays success or a useful error and resets the hCaptcha challenge after each request.
+
+### Configuration and scope
+- Supabase Auth Redirect URLs must include the production password reset page URL and the Cloudflare Preview URL used for testing.
+- No Supabase schema, migrations, RLS policies, Auth settings, email templates, Worker configuration, secrets, or Production variables are changed.
+- This change uses the existing Supabase Auth password reset flow and the existing hCaptcha site key; it does not send or store passwords.
+- No merge or Production deployment is performed by this PR.
+
+### QA
+- On Preview, sign in with a disposable email/password account and open Account Settings.
+- Confirm the signed-in account email is displayed, complete hCaptcha, and request a password reset.
+- Verify the email arrives and its link opens the password reset page on the same Preview hostname.
+- Set and confirm a new password, then verify login succeeds with the new password.
+- Confirm the existing change-password form, profile editing, preferences and account deletion UI remain intact.
