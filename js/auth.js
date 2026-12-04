@@ -192,6 +192,14 @@ function getAuthReturnPath() {
     return '/pages/google-drive.html';
   }
 
+  if (next === 'support-tickets.html') {
+    return '/pages/support-tickets.html';
+  }
+
+  if (next === 'admin-tickets.html') {
+    return '/pages/admin-tickets.html';
+  }
+
   return '/pages/dashboard.html';
 }
 
