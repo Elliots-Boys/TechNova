@@ -1,13 +1,13 @@
 /* TechNova analytics consent manager.
- * Basic consent mode: the GA4 gtag.js library is not requested until analytics consent is granted.
+ * Google Tag Manager is not requested until analytics consent is explicitly granted.
  */
 (() => {
   'use strict';
 
-  const GA4_MEASUREMENT_ID = 'G-EJNVJW582Q';
+  const GTM_CONTAINER_ID = 'GTM-W9P9BZNJ';
   const STORAGE_KEY = 'technova.analyticsConsent.v1';
   const assetBase = document.currentScript?.src || location.href;
-  let googleAnalyticsLoaded = false;
+  let googleTagManagerLoaded = false;
 
   const readChoice = () => {
     try {
@@ -29,27 +29,22 @@
     });
   };
 
-  const loadGoogleAnalytics = () => {
-    if (googleAnalyticsLoaded || document.querySelector('script[data-technova-ga4]')) return;
-    googleAnalyticsLoaded = true;
+  const loadGoogleTagManager = () => {
+    if (googleTagManagerLoaded || document.querySelector('script[data-technova-gtm]')) return;
+    googleTagManagerLoaded = true;
     window.gtag('consent', 'update', {
       analytics_storage: 'granted',
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied'
     });
+
+    // Queue the standard GTM bootstrap event after consent defaults/updates.
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     const script = document.createElement('script');
     script.async = true;
-    script.dataset.technovaGa4 = 'true';
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_MEASUREMENT_ID);
-    script.onload = () => {
-      window.gtag('js', new Date());
-      window.gtag('config', GA4_MEASUREMENT_ID, {
-        anonymize_ip: true,
-        allow_google_signals: false,
-        allow_ad_personalization_signals: false
-      });
-    };
+    script.dataset.technovaGtm = 'true';
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(GTM_CONTAINER_ID);
     document.head.appendChild(script);
   };
 
@@ -71,7 +66,7 @@
   const applyChoice = choice => {
     persistChoice(choice);
     if (choice === 'granted') {
-      loadGoogleAnalytics();
+      loadGoogleTagManager();
     } else {
       if (window.gtag) window.gtag('consent', 'update', {
         analytics_storage: 'denied',
@@ -156,7 +151,7 @@
 
   ensureConsentDefaults();
   addStyles();
-  if (readChoice() === 'granted') loadGoogleAnalytics();
+  if (readChoice() === 'granted') loadGoogleTagManager();
 
   document.addEventListener('click', event => {
     if (event.target.closest('[data-open-cookie-preferences]')) {
