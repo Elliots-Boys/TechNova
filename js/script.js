@@ -1,3 +1,16 @@
+// Load the Brevo Conversations widget once on pages using the shared site script.
+(function(d, w, c) {
+  if (w.BrevoConversationsID) return;
+  w.BrevoConversationsID = '6b1158a6a927cc78a70c17fa';
+  w[c] = w[c] || function() {
+    (w[c].q = w[c].q || []).push(arguments);
+  };
+  var s = d.createElement('script');
+  s.async = true;
+  s.src = 'https://widget.brevo-conversations.com/brevo-conversations.js';
+  if (d.head) d.head.appendChild(s);
+})(document, window, 'BrevoConversations');
+
 document.addEventListener('DOMContentLoaded', () => {
   const header = document.querySelector('header');
   const menuButton = document.querySelector('#menu');

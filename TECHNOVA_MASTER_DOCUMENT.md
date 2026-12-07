@@ -1570,3 +1570,14 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - Verify user ticket creation and owner-only history with a normal account, admin replies/status changes with a separate admin account, and denial for non-admin users.
 - After the Worker is separately deployed with approval, test each notification type and confirm delivery to the ticket owner's verified email.
 - Do not claim support-ticket email notifications are live until the Pages secrets, deployed Worker templates and endpoint security review are all confirmed.
+
+
+## 52. Brevo Conversations website widget
+
+**Status:** Implemented in PR (pending review/merge).
+
+- Adds the supplied Brevo Conversations widget loader to the shared `js/script.js` site script, so it is loaded by pages that include the shared site script.
+- Uses the supplied widget ID `6b1158a6a927cc78a70c17fa` and Brevo-hosted script URL.
+- Includes a guard to prevent duplicate initialization if the shared script is evaluated more than once.
+- This approach avoids copying the widget snippet into each HTML file. Pages that do not load `js/script.js` are not covered by this shared-script integration and must be identified before claiming literal all-page coverage.
+- No Supabase, Cloudflare configuration, Worker, secrets, or Production deployment changes.
