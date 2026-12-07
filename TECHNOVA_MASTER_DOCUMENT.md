@@ -1574,10 +1574,28 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 52. Brevo Conversations website widget
 
-**Status:** Implemented in PR (pending review/merge).
+**Status:** Merged into `main` via PR #83 on 7 December 2026.
 
 - Adds the supplied Brevo Conversations widget loader to the shared `js/script.js` site script, so it is loaded by pages that include the shared site script.
 - Uses the supplied widget ID `6b1158a6a927cc78a70c17fa` and Brevo-hosted script URL.
 - Includes a guard to prevent duplicate initialization if the shared script is evaluated more than once.
 - This approach avoids copying the widget snippet into each HTML file. Pages that do not load `js/script.js` are not covered by this shared-script integration and must be identified before claiming literal all-page coverage.
 - No Supabase, Cloudflare configuration, Worker, secrets, or Production deployment changes.
+
+
+## 53. Website analytics and cookie consent
+
+**Status:** Implemented on the feature branch; PR review and merge still pending.
+
+- Google Analytics 4 Measurement ID: `G-EJNVJW582Q`.
+- Google Analytics 4 Measurement ID: `G-EJNVJW582Q`.
+- Adds `js/analytics-consent.js` and `css/analytics-consent.css`, loaded through the shared `js/script.js` integration.
+- Uses a basic-consent approach: The Google Analytics `gtag.js` library is not requested until a visitor explicitly allows analytics. Rejection leaves the container unloaded.
+- Stores the visitor's analytics choice in browser local storage. The footer exposes a Cookie preferences control so visitors can change their choice later.
+- Sets Google Consent Mode defaults to denied for analytics and advertising-related consent types; advertising consent remains denied even when analytics is allowed.
+- Updates consent on withdrawal and attempts to expire first-party Google Analytics cookies.
+- Updates `pages/privacy.html` with a description of the analytics purpose, provider and consent controls.
+- **Required external setup:** In the Google Tag Manager workspace, create/configure a Google tag for Measurement ID `G-EJNVJW582Q`, trigger it on the required pages, and confirm its built-in `analytics_storage` consent check is honoured. Any additional third-party tags in the container must also have appropriate consent requirements. The repository cannot configure the remote GTM workspace.
+- Coverage is through pages that load `js/script.js`. Standalone pages that do not load the shared script are not automatically covered; keep authentication/recovery/OAuth callback and offline utility pages out of analytics unless separately reviewed.
+- This change does not modify Supabase, Cloudflare settings, Worker deployments, secrets, or Production deployment.
+- Before merge, test first visit, allow, reject, saved preferences, withdrawal, cookie removal, mobile layout, footer preference reopening and GTM network requests. Use Tag Assistant/GA4 Realtime only after the Preview deployment is available.
