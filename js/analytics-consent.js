@@ -7,6 +7,7 @@
   const GTM_ID = 'GTM-WZ32P4F6';
   const GA4_MEASUREMENT_ID = 'G-3F6QMBCG68';
   const STORAGE_KEY = 'technova.analyticsConsent.v1';
+  const assetBase = document.currentScript?.src || location.href;
   let tagManagerLoaded = false;
 
   const readChoice = () => {
@@ -88,7 +89,7 @@
     const style = document.createElement('link');
     style.rel = 'stylesheet';
     style.dataset.technovaConsentStyle = 'true';
-    style.href = new URL('../css/analytics-consent.css', currentScript?.src || location.href).href;
+    style.href = new URL('../css/analytics-consent.css', assetBase).href;
     document.head.appendChild(style);
   };
 
@@ -109,7 +110,7 @@
           <p class="tn-consent-eyebrow">YOUR PRIVACY</p>
           <h2>Choose your cookie preferences</h2>
           <p>Essential storage keeps TechNova working. With your permission, Google Analytics helps us understand how the website is used. Analytics is off until you allow it.</p>
-          <a class="tn-consent-link" href="${new URL('../pages/privacy.html', document.currentScript?.src || location.href).href}">Read our privacy information</a>
+          <a class="tn-consent-link" href="${new URL('../pages/privacy.html', assetBase).href}">Read our privacy information</a>
         </div>
         <div class="tn-consent-actions">
           <button type="button" class="tn-consent-button tn-consent-accept" data-action="accept">Allow analytics</button>
