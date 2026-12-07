@@ -5,7 +5,7 @@
   'use strict';
 
   const GTM_ID = 'GTM-WZ32P4F6';
-  const GA4_MEASUREMENT_ID = 'G-3F6QMBCG68';
+  const GA4_MEASUREMENT_ID = 'G-EJNVJW582Q';
   const STORAGE_KEY = 'technova.analyticsConsent.v1';
   const assetBase = document.currentScript?.src || location.href;
   let tagManagerLoaded = false;
