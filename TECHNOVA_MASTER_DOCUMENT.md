@@ -1587,10 +1587,10 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 **Status:** Implemented on the feature branch; PR review and merge still pending.
 
-- Google Tag Manager container: `GTM-WZ32P4F6`.
+- Google Analytics 4 Measurement ID: `G-EJNVJW582Q`.
 - Google Analytics 4 Measurement ID: `G-EJNVJW582Q`.
 - Adds `js/analytics-consent.js` and `css/analytics-consent.css`, loaded through the shared `js/script.js` integration.
-- Uses a basic-consent approach: Google Tag Manager is not requested until a visitor explicitly allows analytics. Rejection leaves the container unloaded.
+- Uses a basic-consent approach: The Google Analytics `gtag.js` library is not requested until a visitor explicitly allows analytics. Rejection leaves the container unloaded.
 - Stores the visitor's analytics choice in browser local storage. The footer exposes a Cookie preferences control so visitors can change their choice later.
 - Sets Google Consent Mode defaults to denied for analytics and advertising-related consent types; advertising consent remains denied even when analytics is allowed.
 - Updates consent on withdrawal and attempts to expire first-party Google Analytics cookies.
