@@ -1588,14 +1588,14 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 **Status:** Implemented on the feature branch; PR review and merge still pending.
 
 - Google Tag Manager container: `GTM-WZ32P4F6`.
-- Google Analytics 4 Measurement ID: `G-3F6QMBCG68`.
+- Google Analytics 4 Measurement ID: `G-EJNVJW582Q`.
 - Adds `js/analytics-consent.js` and `css/analytics-consent.css`, loaded through the shared `js/script.js` integration.
 - Uses a basic-consent approach: Google Tag Manager is not requested until a visitor explicitly allows analytics. Rejection leaves the container unloaded.
 - Stores the visitor's analytics choice in browser local storage. The footer exposes a Cookie preferences control so visitors can change their choice later.
 - Sets Google Consent Mode defaults to denied for analytics and advertising-related consent types; advertising consent remains denied even when analytics is allowed.
 - Updates consent on withdrawal and attempts to expire first-party Google Analytics cookies.
 - Updates `pages/privacy.html` with a description of the analytics purpose, provider and consent controls.
-- **Required external setup:** In the Google Tag Manager workspace, create/configure a Google tag for Measurement ID `G-3F6QMBCG68`, trigger it on the required pages, and confirm its built-in `analytics_storage` consent check is honoured. Any additional third-party tags in the container must also have appropriate consent requirements. The repository cannot configure the remote GTM workspace.
+- **Required external setup:** In the Google Tag Manager workspace, create/configure a Google tag for Measurement ID `G-EJNVJW582Q`, trigger it on the required pages, and confirm its built-in `analytics_storage` consent check is honoured. Any additional third-party tags in the container must also have appropriate consent requirements. The repository cannot configure the remote GTM workspace.
 - Coverage is through pages that load `js/script.js`. Standalone pages that do not load the shared script are not automatically covered; keep authentication/recovery/OAuth callback and offline utility pages out of analytics unless separately reviewed.
 - This change does not modify Supabase, Cloudflare settings, Worker deployments, secrets, or Production deployment.
 - Before merge, test first visit, allow, reject, saved preferences, withdrawal, cookie removal, mobile layout, footer preference reopening and GTM network requests. Use Tag Assistant/GA4 Realtime only after the Preview deployment is available.
