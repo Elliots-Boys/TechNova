@@ -11,6 +11,17 @@
   if (d.head) d.head.appendChild(s);
 })(document, window, 'BrevoConversations');
 
+// Load the consent manager on every page that uses the shared site script.
+(() => {
+  const sharedScript = document.currentScript;
+  if (!sharedScript?.src || document.querySelector('script[data-technova-consent-manager]')) return;
+  const consentScript = document.createElement('script');
+  consentScript.async = true;
+  consentScript.dataset.technovaConsentManager = 'true';
+  consentScript.src = new URL('analytics-consent.js', sharedScript.src).href;
+  document.head.appendChild(consentScript);
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
   const header = document.querySelector('header');
   const menuButton = document.querySelector('#menu');
@@ -124,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="footer-links">
           <div><strong>Explore</strong><a href="${rootPrefix}pages/tools.html">Tools</a><a href="${rootPrefix}pages/events.html">Events</a><a href="${rootPrefix}pages/technology.html">Technology</a><a href="${rootPrefix}pages/search.html">Search</a><a href="${rootPrefix}pages/radar.html">Tech Radar</a><a href="${rootPrefix}pages/labs.html">Labs</a><a href="${rootPrefix}pages/learning.html">Learning</a><a href="${rootPrefix}pages/showcase.html">Showcase</a></div>
           <div><strong>Discover</strong><a href="${rootPrefix}pages/community.html">Community</a><a href="${rootPrefix}pages/resources.html">Resources</a><a href="${rootPrefix}pages/compare.html">Compare</a><a href="${rootPrefix}pages/glossary.html">Glossary</a></div><div><strong>Company</strong><a href="${rootPrefix}pages/about.html">About</a><a href="${rootPrefix}pages/careers.html">Careers</a><a href="${rootPrefix}pages/partners.html">Partners</a><a href="${rootPrefix}pages/contact.html">Contact</a></div>
-          <div><strong>Help</strong><a href="${rootPrefix}pages/support.html">Support</a><a href="${rootPrefix}pages/faq.html">FAQ</a><a href="${rootPrefix}pages/accessibility.html">Accessibility</a><a href="${rootPrefix}pages/privacy.html">Privacy</a></div>
+          <div><strong>Help</strong><a href="${rootPrefix}pages/support.html">Support</a><a href="${rootPrefix}pages/faq.html">FAQ</a><a href="${rootPrefix}pages/accessibility.html">Accessibility</a><a href="${rootPrefix}pages/privacy.html">Privacy</a><a href="#" data-open-cookie-preferences>Cookie preferences</a></div>
         </div>
       </div>
       <div class="site-footer-bottom"><span>© ${new Date().getFullYear()} TechNova</span><span class="footer-key">Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search anywhere</span></div>`;
