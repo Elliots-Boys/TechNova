@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the central project memory for TechNova. Update it whenever a significant architectural decision, feature, deployment, bug, pull request, or roadmap decision changes.
 >
-> **Last consolidated:** 2 December 2026  
+> **Last consolidated:** 7 December 2026  
 > **Repository:** [Elliots-Boys/TechNova](https://github.com/Elliots-Boys/TechNova)  
 > **Live website:** [https://technova-bmm.pages.dev](https://technova-bmm.pages.dev/)
 
@@ -307,6 +307,21 @@ This table records known PR history. Where a final state has not been verified, 
 | #50 | TechNova OS expansion | Merged into `main` on 25 November 2026; twelve requested application areas and optional sync through existing private Storage bucket; no schema/settings changes |
 | #51 | TechNova Desktop expansion follow-up fixes | Draft PR; fixes expansion styling, search, Whiteboard export, spreadsheet results and local storage handling; adds optional Gmail OAuth; no deployment |
 
+| #68 | Automatic TechNova welcome emails | Merged into `main`; Production delivery depends on Pages configuration and the deployed email Worker |
+| #69 | Onboarding, dashboard simplification and AI consolidation | Merged into `main` with PR #68 |
+| #70 | Authentication script service-worker cache fix | Open draft; not merged |
+| #71 | Onboarding welcome-email trigger and error handling | Merged into `main` |
+| #72 | Original password-reauthentication account deletion flow | Not merged; superseded by PR #76 |
+| #73 | Dedicated password reset page | Merged into `main` |
+| #74 | Password reset email request from Account Settings | Open draft; not merged |
+| #75 | Account deletion password-verification hCaptcha fix | Merged into `main`; later account-deletion flow is documented in PR #76 |
+| #76 | Email-confirmed account deletion | Merged into `main`; 10-minute hashed request-token flow |
+| #77 | Earlier account security alert email implementation | Merged into `main`; later security-alert work recorded in PR #79 |
+| #78 | Original support ticket implementation | Closed/superseded by PR #80 |
+| #79 | Account security alert emails | Merged into `main`; Worker deployment and end-to-end email delivery remain to be verified |
+| #80 | Support ticket centre and email updates | Merged into `main`; Worker source requires separate deployment |
+| #81 | Support ticket email feature files | Merged into `main`; security-review finding on ticket lookup remains to be checked/remediated |
+
 ### 10.1 PR #32 — Advanced assistant controls
 
 Recorded branch: `feature/technova-ai-assistant-controls-32`
@@ -477,6 +492,7 @@ This section intentionally records uncertainty so historical notes are not mista
 
 | Date | Update |
 |---|---|
+| 7 Dec 2026 | Corrected PR #68–#81 statuses; restored Section 49 for email-confirmed account deletion; refreshed Section 50 for security alerts; restored Section 51 for support tickets; recorded outstanding Worker deployment and support-endpoint security-review checks. |
 | 25 Nov 2026 | Consolidated project identity, infrastructure, page map, historical architecture decisions, AI roadmap, PR history, development rules and verification gaps from available project context and repository inspection. |
 | 25 Nov 2026 | Verified PRs #33–#37 merged into `main`; PR #36 personal dashboard and PR #37 admin dashboard/auth routing are merged. |
 | 25 Nov 2026 | Verified PRs #40–#43 merged into `main`; PR #43 adds a browser-local focus planner to the personal dashboard. |
@@ -1273,7 +1289,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 41. Automatic TechNova welcome emails
 
-**Status:** Implemented on branch `feature/technova-welcome-email`; draft PR #68 is open for Preview review ([PR #68](https://github.com/Elliots-Boys/TechNova/pull/68)). No merge or Production deployment has been performed.
+**Status:** Merged into `main` via PR [#68](https://github.com/Elliots-Boys/TechNova/pull/68). The later onboarding work is recorded in Section 42. Production email delivery and current Worker configuration must be checked independently.
 
 ### Behaviour
 - Email signup generates a per-signup random nonce and stores it in that new account's Supabase Auth user metadata.
@@ -1300,7 +1316,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 42. TechNova onboarding, dashboard simplification and AI consolidation
 
-**Status:** Implemented on stacked branch `feature/technova-onboarding-dashboard-ai`; draft PR targets PR #68's branch so the welcome-email foundation remains an explicit dependency. No merge or Production deployment.
+**Status:** Merged into `main` via PR [#69](https://github.com/Elliots-Boys/TechNova/pull/69), which was stacked with PR #68. The onboarding, dashboard simplification and AI consolidation are in the repository; deployment and end-to-end behaviour should be verified separately.
 
 ### Signup and onboarding
 - Email-confirmation redirects now land on `/pages/onboarding.html` while preserving the configured site origin and the signup-specific nonce.
@@ -1328,7 +1344,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 43. Authentication script service-worker cache fix (PR #70)
 
-**Status:** Prepared on branch `fix/auth-service-worker-cache-v14` for Preview review. Not merged; no Production deployment is authorised by this change.
+**Status:** Open draft PR [#70](https://github.com/Elliots-Boys/TechNova/pull/70) on branch `fix/auth-service-worker-cache-v14`. Not merged; no Production deployment is authorised.
 
 ### Problem addressed
 - The service worker previously kept cache name `technova-public-shell-v13` and served cached JavaScript before checking the network.
@@ -1352,7 +1368,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 44. Onboarding welcome-email trigger and error handling (PR #71)
 
-**Status:** Prepared on branch `fix/onboarding-welcome-email-pr71` for Cloudflare Preview review. Not merged; no Production deployment.
+**Status:** Merged into `main` via PR [#71](https://github.com/Elliots-Boys/TechNova/pull/71). The welcome-email trigger and retry/error handling are in the repository; actual delivery still depends on Pages/Worker configuration and runtime testing.
 
 ### Problem addressed
 - The onboarding submit handler passed the full Supabase session to `sendAfterOnboarding`, although the helper requires the signup nonce string.
@@ -1376,7 +1392,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 45. Account deletion from Settings
 
-**Status:** Prepared on branch `feature/account-deletion-settings` for Cloudflare Preview review. Not merged; no Production deployment.
+**Status:** The original Settings account-deletion proposal was PR [#72](https://github.com/Elliots-Boys/TechNova/pull/72), which remains unmerged and is superseded by the email-confirmed implementation recorded in Section 49 (PR #76). Do not treat the original password-reauthentication implementation as the current deletion flow.
 
 ### User experience
 - Adds a Danger Zone section to `pages/settings.html`.
@@ -1402,7 +1418,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 46. Password reset page and confirmation flow
 
-**Status:** Implemented on branch `feature/password-reset-page` for Cloudflare Preview review. Not merged; no Production deployment.
+**Status:** Merged into `main` via PR [#73](https://github.com/Elliots-Boys/TechNova/pull/73). The dedicated recovery page is in the repository; successful email delivery and redirect configuration still require runtime verification.
 
 ### User experience
 - Replaces the previous browser prompt reset flow with a dedicated `pages/password-reset.html` page.
@@ -1428,7 +1444,7 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 47. Password reset email request from Account Settings
 
-**Status:** Implemented on branch `feature/settings-password-reset-request` for Cloudflare Preview review. Not merged; no Production deployment.
+**Status:** Open draft PR [#74](https://github.com/Elliots-Boys/TechNova/pull/74) on branch `feature/settings-password-reset-request`. Not merged; no Production deployment.
 
 ### User experience
 - Adds an **Account Recovery** section to `pages/settings.html`.
@@ -1479,20 +1495,78 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ---
 
+## 49. Email-confirmed account deletion
+
+**Status:** Merged into `main` via PR [#76](https://github.com/Elliots-Boys/TechNova/pull/76). This supersedes the earlier password-reauthentication approach; live behaviour and required environment configuration still need verification.
+
+### User experience and confirmation
+- Account Settings requests deletion using the signed-in session, matching account email, hCaptcha and the exact word `DELETE`.
+- A same-origin Pages Function creates a short-lived deletion request and returns a one-time request token for the email-confirmation flow.
+- The server stores only the SHA-256 hash and expiry of the request token in server-controlled Supabase Auth `app_metadata`; the raw token is carried to the email-confirmation step.
+- Supabase Auth sends a one-time magic link with account creation disabled. The link returns to `pages/confirm-account-deletion.html`.
+- The confirmation page requires the authenticated email-link session and a second exact `DELETE` confirmation.
+- The deletion endpoint verifies the signed-in user, request-token hash and expiry before calling the Supabase Auth Admin delete-user endpoint. It does not request or handle the account password.
+- The request expires after 10 minutes; the Supabase magic link is one-time.
+
+### Configuration, security and limitations
+- Cloudflare Pages requires the server-side `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`). Never expose this key in browser code, GitHub or chat.
+- The relevant Production/Preview confirmation URL must be permitted by Supabase Auth Redirect URLs, and the relevant hostname must be permitted by the existing hCaptcha configuration.
+- Supabase may still reject deletion if related records or uploaded files prevent account deletion. The endpoint must report failure rather than claim deletion succeeded.
+- No Supabase database schema, migrations, RLS policies, Auth settings, email templates, Worker configuration or Production variables were changed by PR #76.
+- QA remains required with a disposable account: request the email, verify the one-time link, test expiry/invalid token, require the second confirmation, and verify successful deletion and failure handling.
+
+---
+
 ## 50. Account security alert emails
 
-**Status:** Open draft PR [#77](https://github.com/Elliots-Boys/TechNova/pull/77), implemented on branch `feature/security-alert-emails` for Preview review. Not merged; no Production deployment.
+**Status:** Security-alert code was merged into `main` via PRs [#77](https://github.com/Elliots-Boys/TechNova/pull/77) and [#79](https://github.com/Elliots-Boys/TechNova/pull/79). PR #79 is the later implementation. Email delivery is not confirmed until the deployed Worker templates and Pages configuration are checked.
 
-### Events
-- Sends an email after a successful sign-in event from the TechNova authentication client.
-- Sends an email after a successful password change in Account Settings or the password-recovery page.
-- Uses the existing `technova-email` Worker templates `security_alert` and `password_changed`.
-- The Pages Function verifies the bearer session with Supabase and always sends to the email address belonging to that authenticated user.
-- Adds a per-event 30-second duplicate-notification guard in user metadata. This is only a delivery throttle, not an authorization claim.
-- Does not log passwords, access tokens or email contents.
+### Events and behaviour
+- The client requests a security notification after a successful TechNova sign-in.
+- The password-recovery page requests a notification after a successful password update.
+- The ordinary Change Password form in Account Settings was found not to call the security-alert function during the 7 December 2026 review; do not claim that this path currently sends an alert.
+- The same-origin Pages Function validates the bearer session with Supabase and sends only to the email address returned for that authenticated account.
+- A per-event 30-second user-metadata guard reduces duplicate notifications. It is a delivery throttle, not an authorisation mechanism.
+- The email templates are named `security_alert` and `password_changed`. The relevant Worker source/templates must exist in the deployed `technova-email` Worker; merging repository code does not deploy Worker code.
 
-### Configuration and scope
-- Cloudflare Pages Preview requires `TECHNOVA_EMAIL_API_KEY`.
-- Uses the existing email Worker and existing Supabase Auth; no Worker code or Supabase settings are changed.
-- No Supabase schema, migrations, RLS, Auth settings, secrets or Production variables are changed.
-- No merge or Production deployment is included.
+### Configuration and security
+- The Cloudflare Pages environment needs the server-side `TECHNOVA_EMAIL_API_KEY` secret.
+- The email Worker must have its own required credentials and sender configuration. Do not expose any secret in browser code, repository files or chat.
+- The Pages Function verifies the authenticated user and does not accept a recipient address from the browser.
+- No Supabase schema, migrations, RLS policies or Auth settings were introduced by these PRs.
+
+### Outstanding verification
+- Confirm the current deployed Worker contains both templates and that its `/send` route is healthy.
+- Confirm the Production Pages Function has the required server-side email secret.
+- Test a successful email/password sign-in and each supported password-update path; verify delivery to the same account.
+- Wire and test the ordinary Settings Change Password path separately if alerts are required for it.
+- Do not mark the feature fully operational solely because the PRs are merged.
+
+---
+
+## 51. Support ticket centre and email updates
+
+**Status:** Support-ticket pages and notification code were merged into `main` via PRs [#80](https://github.com/Elliots-Boys/TechNova/pull/80) and [#81](https://github.com/Elliots-Boys/TechNova/pull/81). Repository presence is confirmed; full live operation and email delivery are not yet verified.
+
+### User ticket centre
+- `pages/support-tickets.html` allows signed-in users to submit tickets and view their own ticket history, status and administrator replies.
+- The page uses the existing `public.tickets` table and its existing owner-scoped policies; no schema or migration was added.
+- The Support page links to the ticket centre.
+
+### Administrator ticket management
+- `pages/admin-tickets.html` provides ticket management for accounts with the existing `user_roles.role = 'admin'` role.
+- Administrators can review tickets, update status and save replies using the existing ticket fields.
+- The existing Admin Tools area links to ticket management. The page must continue to enforce the admin-role check server-side or through the existing trusted access pattern.
+
+### Email notifications and dependencies
+- The Pages Function `functions/api/support-ticket-email.js` sends ticket-created, reply and status-change notifications through the `technova-email` Worker.
+- The Pages environment requires server-side `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) and `TECHNOVA_EMAIL_API_KEY`. These must never be exposed to browser code or committed.
+- Worker templates for `support_ticket_created`, `support_ticket_reply` and `support_ticket_status` are versioned in the repository under `workers/technova-email/worker.js`. The Worker is deployed separately; merging PR #80/#81 does not publish those templates to the live Worker.
+- No Supabase schema, migrations, RLS policies or Auth settings were changed by these PRs.
+
+### Security review and outstanding work
+- A PR #81 security-review comment flagged a low-severity ticket-existence information leak: the notification endpoint looked up a ticket using the service-role key before completing the ownership/administrator decision, and returned distinguishable responses. The suggested remediation was to authorise administrators before lookup, scope user-created notifications to the authenticated user's own ticket, and make missing/unauthorised outcomes indistinguishable.
+- The finding must be checked against the current `main` implementation and fixed/re-reviewed before treating the email-notification endpoint as security-cleared. This documentation update does not change or resolve the code finding.
+- Verify user ticket creation and owner-only history with a normal account, admin replies/status changes with a separate admin account, and denial for non-admin users.
+- After the Worker is separately deployed with approval, test each notification type and confirm delivery to the ticket owner's verified email.
+- Do not claim support-ticket email notifications are live until the Pages secrets, deployed Worker templates and endpoint security review are all confirmed.
