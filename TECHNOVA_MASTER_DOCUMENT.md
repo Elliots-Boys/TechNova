@@ -1585,16 +1585,15 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 
 ## 53. Website analytics and cookie consent
 
-**Status:** Merged into `main` via PR #84 on 7 December 2026. A follow-up fix is proposed in a separate PR to ensure returning visitors with previously granted consent call the direct GA4 loader.
+**Status:** PR #84 merged the initial direct-GA4 implementation. The current follow-up proposal switches the integration to the user's Google Tag Manager container; do not treat the GTM setup as live until its PR is merged, the external container is configured and live collection is verified.
 
-- Google Analytics 4 Measurement ID: `G-EJNVJW582Q`.
-- Adds `js/analytics-consent.js` and `css/analytics-consent.css`, loaded through the shared `js/script.js` integration.
-- Uses direct Google Analytics 4 loading through `https://www.googletagmanager.com/gtag/js?id=G-EJNVJW582Q`; it does not use a Google Tag Manager container.
-- The Google Analytics library is not requested until a visitor explicitly allows analytics. Rejection leaves the analytics library unloaded.
-- Stores the visitor's analytics choice in browser local storage. The footer exposes a Cookie preferences control so visitors can change their choice later.
-- Sets Google Consent Mode defaults to denied for analytics and advertising-related consent types; advertising consent remains denied even when analytics is allowed.
-- Updates consent on withdrawal and attempts to expire first-party Google Analytics cookies.
-- Updates `pages/privacy.html` with a description of the analytics purpose, provider and consent controls.
-- Coverage is through pages that load `js/script.js`. Standalone pages that do not load the shared script are not automatically covered; keep authentication/recovery/OAuth callback and offline utility pages out of analytics unless separately reviewed.
-- This change does not modify Supabase, Cloudflare settings, Worker deployments, secrets, or Production deployment.
-- QA should cover first visit, allow, reject, saved preferences on revisit, withdrawal, cookie removal, mobile layout, footer preference reopening and GA4 Realtime events after the fix is deployed.
+- GA4 Measurement ID: `G-EJNVJW582Q`.
+- Google Tag Manager container ID: `GTM-W9P9BZNJ`.
+- The proposed implementation loads `https://www.googletagmanager.com/gtm.js?id=GTM-W9P9BZNJ` only after a visitor explicitly allows analytics. The container is not requested before consent or after rejection.
+- Google Consent Mode defaults are queued as denied before the GTM container is loaded. Analytics consent is updated to granted only after the visitor allows analytics; advertising-related consent remains denied.
+- The external Google Tag Manager workspace must contain a Google tag / GA4 configuration tag using Measurement ID `G-EJNVJW582Q`, with its trigger configured appropriately and all tags set to respect consent. The repository change cannot configure the remote Google Tag Manager workspace.
+- When consent is withdrawn, the code updates consent to denied and attempts to expire first-party Google Analytics cookies. Already loaded third-party JavaScript cannot be forcibly unloaded from the current page; every tag in the GTM container must honour consent updates.
+- The consent manager is loaded through shared `js/script.js`. Pages that do not load the shared script are not automatically covered; keep authentication/recovery/OAuth callback and offline utility pages out of analytics unless separately reviewed.
+- `pages/privacy.html` describes the use of GTM and the associated GA4 property.
+- No Supabase schema/settings/data, Cloudflare settings, Worker deployments, secrets or Production deployment changes.
+- QA required: first visit with no choice (no GTM request), reject (no GTM request), allow (GTM request and GA4 Realtime activity), revisit after allowing (saved choice loads GTM), revisit after rejecting (GTM remains unloaded), and withdraw consent (consent denied and cookies expired where possible).
