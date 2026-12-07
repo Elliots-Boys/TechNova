@@ -156,7 +156,7 @@
 
   ensureConsentDefaults();
   addStyles();
-  if (readChoice() === 'granted') loadTagManager();
+  if (readChoice() === 'granted') loadGoogleAnalytics();
 
   document.addEventListener('click', event => {
     if (event.target.closest('[data-open-cookie-preferences]')) {
