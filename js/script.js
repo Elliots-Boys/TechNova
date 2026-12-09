@@ -134,14 +134,19 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="site-footer-inner">
         <div class="footer-brand">
           <a class="brand" href="${rootPrefix}index.html">✦ TECHNOVA</a>
-          <p>Technology, events, ideas and resources for what's next.</p>
-          <span>Built as a connected technology hub.</span>
+          <p>Technology, events, ideas and resources for what's next.</p><span>Built as a connected technology hub.</span>
+          <p class="footer-newsletter-link"><a href="${rootPrefix}pages/newsletter.html">Explore the TechNova newsletter →</a></p>
         </div>
         <div class="footer-links">
-          <div><strong>Explore</strong><a href="${rootPrefix}pages/tools.html">Tools</a><a href="${rootPrefix}pages/events.html">Events</a><a href="${rootPrefix}pages/technology.html">Technology</a><a href="${rootPrefix}pages/search.html">Search</a><a href="${rootPrefix}pages/radar.html">Tech Radar</a><a href="${rootPrefix}pages/labs.html">Labs</a><a href="${rootPrefix}pages/learning.html">Learning</a><a href="${rootPrefix}pages/showcase.html">Showcase</a></div>
-          <div><strong>Discover</strong><a href="${rootPrefix}pages/community.html">Community</a><a href="${rootPrefix}pages/resources.html">Resources</a><a href="${rootPrefix}pages/compare.html">Compare</a><a href="${rootPrefix}pages/glossary.html">Glossary</a></div><div><strong>Company</strong><a href="${rootPrefix}pages/about.html">About</a><a href="${rootPrefix}pages/careers.html">Careers</a><a href="${rootPrefix}pages/partners.html">Partners</a><a href="${rootPrefix}pages/contact.html">Contact</a></div>
+          <div><strong>Explore</strong><a href="${rootPrefix}pages/tools.html">Tools</a><a href="${rootPrefix}pages/events.html">Events</a><a href="${rootPrefix}pages/technology.html">Technology</a><a href="${rootPrefix}pages/search.html">Search</a><a href="${rootPrefix}pages/radar.html">Tech Radar</a><a href="${rootPrefix}pages/labs.html">Labs</a><a href="${rootPrefix}pages/learning.html">Learning</a><a href="${rootPrefix}pages/showcase.html">Showcase</a><a href="${rootPrefix}pages/newsletter.html">Newsletter</a></div>
+          <div><strong>Discover</strong><a href="${rootPrefix}pages/community.html">Community</a><a href="${rootPrefix}pages/resources.html">Resources</a><a href="${rootPrefix}pages/compare.html">Compare</a><a href="${rootPrefix}pages/glossary.html">Glossary</a></div>
+          <div><strong>Company</strong><a href="${rootPrefix}pages/about.html">About</a><a href="${rootPrefix}pages/careers.html">Careers</a><a href="${rootPrefix}pages/partners.html">Partners</a><a href="${rootPrefix}pages/contact.html">Contact</a></div>
           <div><strong>Help</strong><a href="${rootPrefix}pages/support.html">Support</a><a href="${rootPrefix}pages/faq.html">FAQ</a><a href="${rootPrefix}pages/accessibility.html">Accessibility</a><a href="${rootPrefix}pages/privacy.html">Privacy</a><a href="#" data-open-cookie-preferences>Cookie preferences</a></div>
         </div>
+        <section class="footer-newsletter" aria-labelledby="footer-newsletter-title">
+          <div><p class="eyebrow">STAY IN THE LOOP</p><h2 id="footer-newsletter-title">Get the TechNova newsletter</h2><p>Technology updates, ideas and announcements, delivered to your inbox.</p><a href="${rootPrefix}pages/newsletter.html">More about the newsletter →</a></div>
+          <iframe title="TechNova newsletter sign-up" src="https://3b4e5d12.sibforms.com/v2/serve/MUIFAG_-Akq1RyukNT0cWOZH0PiFj8bLOiItcmidEUSvLQ0rMufkd8UOuGfefiH1QIAHW57gI6owXM7IjtSizirMa1XOCkgTarM53rgGdHlQ9FhrFzQ5KU_GY0NErRDbUDCgIvC4UtOcONUGdtDcfpaOCvHzeFBrZ9aDqS2L3QZ8elmwjy_r1RwMAwfljGs3tsS-PJTaNPleaVrkYA==" loading="lazy" scrolling="auto" allowfullscreen></iframe>
+        </section>
       </div>
       <div class="site-footer-bottom"><span>© ${new Date().getFullYear()} TechNova</span><span class="footer-key">Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search anywhere</span></div>`;
   }

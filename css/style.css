@@ -163,3 +163,21 @@ html[data-a11y-text="smallest"]{font-size:80%}
 .a11y-zoom-value{min-width:58px;text-align:center;font-size:16px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 .a11y-panel .a11y-zoom-controls .a11y-action:disabled{opacity:.45;cursor:not-allowed}
 .a11y-panel .a11y-zoom-help{text-align:center;margin:0 0 4px}
+
+/* TechNova newsletter footer and dedicated sign-up page. */
+.site-footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:30px;text-align:left}
+.footer-brand p{color:var(--muted);max-width:330px}.footer-newsletter-link{margin-top:18px}
+.footer-newsletter-link a,.footer-newsletter a{color:var(--cyan);font-weight:800}
+.footer-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.footer-links>div{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.footer-links strong{color:#fff;margin-bottom:5px}.footer-links a{color:var(--muted);font-size:13px}.footer-links a:hover{color:var(--cyan)}
+.footer-newsletter{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);align-items:center;gap:26px;margin-top:8px;padding:24px;border:1px solid #28609b;border-radius:20px;background:linear-gradient(120deg,#0b3670,#0756b8 55%,#123f78);box-shadow:0 18px 45px #001a3d66}
+.footer-newsletter .eyebrow{color:#b9e9ff;margin:0 0 5px}.footer-newsletter h2{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:0 0 8px;color:#fff}
+.footer-newsletter p{color:#e0efff;margin:0 0 12px}.footer-newsletter iframe{display:block;width:100%;height:390px;border:0;border-radius:12px;background:#fff}
+.newsletter-page{max-width:1000px;margin:0 auto;padding:65px 22px 90px}.newsletter-hero{text-align:center;margin-bottom:28px}
+.newsletter-icon{width:92px;height:92px;margin:0 auto 18px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(135deg,#168cff,#654cff);box-shadow:0 0 55px #168cff55;font-size:48px}
+.newsletter-hero h1{font-size:clamp(38px,6vw,62px);margin:0 0 10px}.newsletter-hero .lead{margin:0 auto;max-width:650px}
+.newsletter-form-panel{padding:clamp(14px,3vw,28px);border:1px solid #28609b;border-radius:22px;background:linear-gradient(135deg,#0b3670,#0756b8 58%,#123f78);box-shadow:0 24px 60px #001a3d66}
+.newsletter-form-panel iframe{display:block;width:100%;height:440px;border:0;border-radius:14px;background:#fff}.newsletter-note{text-align:center;color:var(--muted);font-size:13px;margin:18px auto 0;max-width:720px}
+@media(max-width:800px){.site-footer-inner{grid-template-columns:1fr}.footer-newsletter{grid-template-columns:1fr}.footer-newsletter iframe{height:410px}.footer-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.footer-newsletter{padding:16px}.footer-newsletter iframe{height:430px}.newsletter-page{padding:42px 14px 65px}.newsletter-form-panel{padding:10px}.newsletter-form-panel iframe{height:470px}}
