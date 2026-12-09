@@ -1,3 +1,8 @@
+// Keep the Brevo chat launcher clear of the TechNova AI button on mobile.
+window.BrevoConversationsSetup = Object.assign({}, window.BrevoConversationsSetup || {}, {
+  buttonPosition: window.matchMedia('(max-width: 767px)').matches ? 'rt' : 'br'
+});
+
 // Load the Brevo Conversations widget once on pages using the shared site script.
 (function(d, w, c) {
   if (w.BrevoConversationsID) return;
