@@ -6,16 +6,43 @@
 
   const GTM_CONTAINER_ID = 'GTM-W9P9BZNJ';
   const STORAGE_KEY = 'technova.analyticsConsent.v1';
+  const NOTICE_DISMISSED_KEY = 'technova.analyticsConsentNoticeDismissed.v1';
+  const NOTICE_STARTED_KEY = 'technova.analyticsConsentNoticeStarted.v1';
   const assetBase = document.currentScript?.src || location.href;
   let googleTagManagerLoaded = false;
   const SAVED_BANNER_DISMISS_MS = 10000;
   let savedBannerTimer = null;
 
-  const readChoice = () => {
+  const readConsentRecord = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved && ['granted', 'denied'].includes(saved.analytics) ? saved.analytics : null;
+      return saved && ['granted', 'denied'].includes(saved.analytics) ? saved : null;
     } catch { return null; }
+  };
+
+  const readChoice = () => readConsentRecord()?.analytics || null;
+
+  const isSavedNoticeDismissed = record => {
+    try { return !!record?.updatedAt && localStorage.getItem(NOTICE_DISMISSED_KEY) === record.updatedAt; }
+    catch { return false; }
+  };
+
+  const dismissSavedNotice = record => {
+    try { if (record?.updatedAt) localStorage.setItem(NOTICE_DISMISSED_KEY, record.updatedAt); }
+    catch {}
+  };
+
+  const startSavedNoticeTimer = (duration) => {
+    if (savedBannerTimer) clearTimeout(savedBannerTimer);
+    savedBannerTimer = window.setTimeout(() => {
+      const currentBanner = document.getElementById('technova-cookie-consent');
+      const managePanel = currentBanner?.querySelector('.tn-consent-manage-panel');
+      if (currentBanner?.classList.contains('tn-consent-saved') && managePanel?.hidden !== false) {
+        dismissSavedNotice(readConsentRecord());
+        currentBanner.remove();
+      }
+      savedBannerTimer = null;
+    }, Math.max(0, duration));
   };
 
   const ensureConsentDefaults = () => {
@@ -61,7 +88,10 @@
 
   const persistChoice = choice => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ analytics: choice, updatedAt: new Date().toISOString() }));
+      const updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ analytics: choice, updatedAt }));
+      localStorage.removeItem(NOTICE_DISMISSED_KEY);
+      localStorage.setItem(NOTICE_STARTED_KEY, String(Date.now()));
     } catch {}
   };
 
@@ -92,7 +122,7 @@
     document.head.appendChild(style);
   };
 
-  const render = () => {
+  const render = (forcePreferences = false) => {
     if (savedBannerTimer) {
       clearTimeout(savedBannerTimer);
       savedBannerTimer = null;
@@ -101,7 +131,26 @@
     const existing = document.getElementById('technova-cookie-consent');
     if (existing) existing.remove();
 
-    const choice = readChoice();
+    const record = readConsentRecord();
+    const choice = record?.analytics || null;
+    if (choice && isSavedNoticeDismissed(record) && !forcePreferences) return;
+
+    let noticeRemaining = SAVED_BANNER_DISMISS_MS;
+    if (choice) {
+      try {
+        let startedAt = Number(localStorage.getItem(NOTICE_STARTED_KEY));
+        if (!Number.isFinite(startedAt) || startedAt <= 0) {
+          startedAt = Date.now();
+          localStorage.setItem(NOTICE_STARTED_KEY, String(startedAt));
+        }
+        noticeRemaining = SAVED_BANNER_DISMISS_MS - (Date.now() - startedAt);
+      } catch {}
+      if (noticeRemaining <= 0 && !forcePreferences) {
+        dismissSavedNotice(record);
+        return;
+      }
+    }
+
     const banner = document.createElement('section');
     banner.id = 'technova-cookie-consent';
     banner.className = 'tn-consent-banner' + (choice ? ' tn-consent-saved' : '');
@@ -153,29 +202,16 @@
           clearTimeout(savedBannerTimer);
           savedBannerTimer = null;
         } else if (panel.hidden && banner.classList.contains('tn-consent-saved')) {
-          savedBannerTimer = window.setTimeout(() => {
-            const currentBanner = document.getElementById('technova-cookie-consent');
-            const currentPanel = currentBanner?.querySelector('.tn-consent-manage-panel');
-            if (currentBanner?.classList.contains('tn-consent-saved') && currentPanel?.hidden !== false) {
-              currentBanner.remove();
-            }
-            savedBannerTimer = null;
-          }, SAVED_BANNER_DISMISS_MS);
+          try { localStorage.setItem(NOTICE_STARTED_KEY, String(Date.now())); } catch {}
+          startSavedNoticeTimer(SAVED_BANNER_DISMISS_MS);
         }
       }
       if (action === 'save') applyChoice(banner.querySelector('[data-analytics-toggle]').checked ? 'granted' : 'denied');
     });
     document.body.appendChild(banner);
 
-    if (choice) {
-      savedBannerTimer = window.setTimeout(() => {
-        const currentBanner = document.getElementById('technova-cookie-consent');
-        const managePanel = currentBanner?.querySelector('.tn-consent-manage-panel');
-        if (currentBanner?.classList.contains('tn-consent-saved') && managePanel?.hidden !== false) {
-          currentBanner.remove();
-        }
-        savedBannerTimer = null;
-      }, SAVED_BANNER_DISMISS_MS);
+    if (choice && !forcePreferences) {
+      startSavedNoticeTimer(noticeRemaining);
     }
   };
 
@@ -186,8 +222,7 @@
   document.addEventListener('click', event => {
     if (event.target.closest('[data-open-cookie-preferences]')) {
       event.preventDefault();
-      const panel = document.querySelector('#technova-cookie-consent .tn-consent-manage-panel');
-      if (panel) panel.hidden = false;
+      window.TechNovaCookieConsent.open();
     }
   });
 
@@ -198,8 +233,10 @@
     get: readChoice,
     set: applyChoice,
     open: () => {
+      render(true);
       const panel = document.querySelector('#technova-cookie-consent .tn-consent-manage-panel');
       if (panel) panel.hidden = false;
+      if (savedBannerTimer) { clearTimeout(savedBannerTimer); savedBannerTimer = null; }
     }
   };
 })();
