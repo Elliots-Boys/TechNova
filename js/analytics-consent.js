@@ -8,6 +8,8 @@
   const STORAGE_KEY = 'technova.analyticsConsent.v1';
   const assetBase = document.currentScript?.src || location.href;
   let googleTagManagerLoaded = false;
+  const SAVED_BANNER_DISMISS_MS = 10000;
+  let savedBannerTimer = null;
 
   const readChoice = () => {
     try {
@@ -91,6 +93,10 @@
   };
 
   const render = () => {
+    if (savedBannerTimer) {
+      clearTimeout(savedBannerTimer);
+      savedBannerTimer = null;
+    }
     if (!document.body) return;
     const existing = document.getElementById('technova-cookie-consent');
     if (existing) existing.remove();
@@ -143,10 +149,34 @@
       if (action === 'manage') {
         const panel = banner.querySelector('.tn-consent-manage-panel');
         panel.hidden = !panel.hidden;
+        if (!panel.hidden && savedBannerTimer) {
+          clearTimeout(savedBannerTimer);
+          savedBannerTimer = null;
+        } else if (panel.hidden && banner.classList.contains('tn-consent-saved')) {
+          savedBannerTimer = window.setTimeout(() => {
+            const currentBanner = document.getElementById('technova-cookie-consent');
+            const currentPanel = currentBanner?.querySelector('.tn-consent-manage-panel');
+            if (currentBanner?.classList.contains('tn-consent-saved') && currentPanel?.hidden !== false) {
+              currentBanner.remove();
+            }
+            savedBannerTimer = null;
+          }, SAVED_BANNER_DISMISS_MS);
+        }
       }
       if (action === 'save') applyChoice(banner.querySelector('[data-analytics-toggle]').checked ? 'granted' : 'denied');
     });
     document.body.appendChild(banner);
+
+    if (choice) {
+      savedBannerTimer = window.setTimeout(() => {
+        const currentBanner = document.getElementById('technova-cookie-consent');
+        const managePanel = currentBanner?.querySelector('.tn-consent-manage-panel');
+        if (currentBanner?.classList.contains('tn-consent-saved') && managePanel?.hidden !== false) {
+          currentBanner.remove();
+        }
+        savedBannerTimer = null;
+      }, SAVED_BANNER_DISMISS_MS);
+    }
   };
 
   ensureConsentDefaults();
