@@ -1597,3 +1597,11 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - `pages/privacy.html` describes the use of GTM and the associated GA4 property.
 - No Supabase schema/settings/data, Cloudflare settings, Worker deployments, secrets or Production deployment changes.
 - QA required: first visit with no choice (no GTM request), reject (no GTM request), allow (GTM request and GA4 Realtime activity), revisit after allowing (saved choice loads GTM), revisit after rejecting (GTM remains unloaded), and withdraw consent (consent denied and cookies expired where possible).
+
+
+## 2026-12-09 — Mobile floating launcher layout
+
+- The shared Brevo Conversations setup now positions its round chat launcher at the top-right on narrow viewports (under 768px), keeping it separate from the TechNova AI launcher at the bottom-right. Desktop Brevo positioning remains bottom-right.
+- The TechNova AI floating button receives a mobile-specific inset and spacing, including the device bottom safe-area inset, while retaining its desktop position.
+- Scope is limited to `js/script.js`, `js/site-features.js`, and this document. The change uses Brevo's documented `BrevoConversationsSetup.buttonPosition` option; no Brevo account settings, Supabase, Cloudflare settings, Worker code, or Production deployment are changed.
+- Pull request: [Mobile floating button spacing](https://github.com/Elliots-Boys/TechNova/pull/88). Verify the Brevo launcher style on a real phone: Brevo documents that the `tab` style may remain at the bottom on mobile, while the `round` style follows the configured position.
