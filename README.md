@@ -1,5 +1,5 @@
 # TechNova
-
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Elliots-Boys/TechNova)
 **Technology for what's next.**
 
 TechNova is a technology-focused website and community platform bringing together technology information, learning resources, community features and browser-based productivity tools.
