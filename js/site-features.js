@@ -38,7 +38,7 @@
   function addAIButton() {
     if (document.querySelector('.technova-ai-fab') || location.pathname.endsWith('ai-assistant.html')) return;
     const style = document.createElement('style');
-    style.textContent = `.technova-ai-fab{position:fixed;right:22px;bottom:22px;z-index:999;background:linear-gradient(135deg,#9b6cff,#32d6ff);color:#06101d;border:0;border-radius:999px;padding:12px 16px;font-weight:900;box-shadow:0 12px 35px #0007;text-decoration:none}.technova-ai-fab:hover{transform:translateY(-2px);filter:brightness(1.08)}`;
+    style.textContent = `.technova-ai-fab{position:fixed;right:22px;bottom:22px;z-index:999;background:linear-gradient(135deg,#9b6cff,#32d6ff);color:#06101d;border:0;border-radius:999px;padding:12px 16px;font-weight:900;box-shadow:0 12px 35px #0007;text-decoration:none}.technova-ai-fab:hover{transform:translateY(-2px);filter:brightness(1.08)}@media(max-width:767px){.technova-ai-fab{right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px);padding:11px 14px}}`;
     document.head.appendChild(style);
     const a = document.createElement('a');
     a.className = 'technova-ai-fab';
