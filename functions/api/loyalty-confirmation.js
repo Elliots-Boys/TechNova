@@ -13,12 +13,15 @@ export async function onRequestPost({request,env}){
  if(!user.email||!(user.email_confirmed_at||user.confirmed_at))return json({error:'Confirm your TechNova account email first.'},403);
  const meta=user.user_metadata||{};
  if(meta.technova_loyalty_confirmation_status==='sent')return json({success:true,alreadySent:true});
+ const started=Date.parse(meta.technova_loyalty_confirmation_started_at||'');if(meta.technova_loyalty_confirmation_status==='sending'&&Number.isFinite(started)&&Date.now()-started<600000)return json({success:true,alreadyInProgress:true});
+ const claim={...meta,technova_loyalty_confirmation_status:'sending',technova_loyalty_confirmation_started_at:new Date().toISOString()};
+ const saved=await fetch(SUPABASE+'/auth/v1/user',{method:'PUT',headers:{apikey:key,authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({data:claim}),cache:'no-store'}).catch(()=>null);if(!saved?.ok)return json({error:'Could not prepare the confirmation email.'},502);
  const body=await request.json().catch(()=>({}));
  const name=String(meta.display_name||meta.full_name||meta.name||user.email.split('@')[0]).slice(0,100);
  const send=await fetch(WORKER,{method:'POST',headers:{authorization:'Bearer '+env.TECHNOVA_EMAIL_API_KEY,'content-type':'application/json'},body:JSON.stringify({template:'loyalty_welcome',to:user.email,name})});
  const result=await send.json().catch(()=>({}));
- if(!send.ok||result.success!==true)return json({error:'Brevo could not send the confirmation email.'},502);
- await fetch(SUPABASE+'/auth/v1/user',{method:'PUT',headers:{apikey:key,authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({data:{...meta,technova_loyalty_confirmation_status:'sent',technova_loyalty_confirmation_sent_at:new Date().toISOString()}})});
+ if(!send.ok||result.success!==true){await fetch(SUPABASE+'/auth/v1/user',{method:'PUT',headers:{apikey:key,authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({data:{...claim,technova_loyalty_confirmation_status:'failed'}})});return json({error:'Brevo could not send the confirmation email.'},502)}
+ await fetch(SUPABASE+'/auth/v1/user',{method:'PUT',headers:{apikey:key,authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({data:{...claim,technova_loyalty_confirmation_status:'sent',technova_loyalty_confirmation_sent_at:new Date().toISOString()}})});
  return json({success:true,sent:true});
 }
 export async function onRequest({request}){if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{allow:'POST, OPTIONS'}});return json({error:'Method not allowed.'},405)}
