@@ -136,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <a class="brand" href="${rootPrefix}index.html">✦ TECHNOVA</a>
           <p>Technology, events, ideas and resources for what's next.</p><span>Built as a connected technology hub.</span>
           <p class="footer-newsletter-link"><a href="${rootPrefix}pages/newsletter.html">Explore the TechNova newsletter →</a></p>
+          <p class="footer-newsletter-link"><a href="${rootPrefix}pages/loyalty.html">Join TechNova Loyalty →</a></p>
         </div>
         <div class="footer-links">
           <div><strong>Explore</strong><a href="${rootPrefix}pages/tools.html">Tools</a><a href="${rootPrefix}pages/events.html">Events</a><a href="${rootPrefix}pages/technology.html">Technology</a><a href="${rootPrefix}pages/search.html">Search</a><a href="${rootPrefix}pages/radar.html">Tech Radar</a><a href="${rootPrefix}pages/labs.html">Labs</a><a href="${rootPrefix}pages/learning.html">Learning</a><a href="${rootPrefix}pages/showcase.html">Showcase</a><a href="${rootPrefix}pages/newsletter.html">Newsletter</a></div>
@@ -198,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const groups = [
       { title: 'Explore', items: [
         ['🔎','Search','search.html'],['✦','Discover','discover.html'],['🌐','Community','community.html'],
-        ['📚','Resources','resources.html'],['💾','Saved','saved.html'],['📡','Tech Radar','radar.html'],['⚖️','Compare','compare.html'],['🧪','Labs','labs.html'],['📖','Glossary','glossary.html'],['🎓','Learning','learning.html'],['🚀','Showcase','showcase.html']
+        ['📚','Resources','resources.html'],['💾','Saved','saved.html'],['🏆','Loyalty','loyalty.html'],['📡','Tech Radar','radar.html'],['⚖️','Compare','compare.html'],['🧪','Labs','labs.html'],['📖','Glossary','glossary.html'],['🎓','Learning','learning.html'],['🚀','Showcase','showcase.html']
       ]},
       { title: 'Help & information', items: [
         ['❓','FAQ','faq.html'],['💬','Support','support.html'],['🧭','Sitemap','sitemap.html'],['♿','Accessibility','accessibility.html']

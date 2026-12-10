@@ -116,10 +116,21 @@ function emailLayout(options) {
     new Date().getFullYear() + ' TechNova</div></div></body></html>';
 }
 
-async function sendBrevoEmail(env, to, subject, html, templateName) {
-  if (!to || !env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) {
+const LOYALTY_WELCOME_BREVO_TEMPLATE_ID = 7;
+
+async function sendBrevoEmail(env, to, subject, html, templateName, templateId = null) {
+  if (!to || !env.BREVO_API_KEY || (!templateId && !env.BREVO_SENDER_EMAIL)) {
     throw new Error("Email service configuration is incomplete");
   }
+
+  const message = templateId
+    ? { to: [{ email: to }], templateId }
+    : {
+        sender: { name: env.BREVO_SENDER_NAME || "TechNova", email: env.BREVO_SENDER_EMAIL },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html
+      };
 
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
@@ -128,12 +139,7 @@ async function sendBrevoEmail(env, to, subject, html, templateName) {
       "content-type": "application/json",
       "api-key": env.BREVO_API_KEY
     },
-    body: JSON.stringify({
-      sender: { name: env.BREVO_SENDER_NAME || "TechNova", email: env.BREVO_SENDER_EMAIL },
-      to: [{ email: to }],
-      subject,
-      htmlContent: html
-    })
+    body: JSON.stringify(message)
   });
 
   const responseText = await response.text();
@@ -260,6 +266,11 @@ const SERVICE_TEMPLATES = {
     title: "Welcome to TechNova",
     message: "Your TechNova account is ready. We're glad you're here."
   },
+  loyalty_welcome: {
+    subject: "Welcome to TechNova Loyalty",
+    title: "You're in! Welcome to TechNova Loyalty",
+    message: "Your loyalty membership is active. You've received 100 joining points. Sign in to TechNova to see your points, referral code and membership progress."
+  },
   password_changed: {
     subject: "Your TechNova password was changed",
     title: "Password changed",
@@ -342,8 +353,16 @@ async function handleServiceSend(request, env) {
     details: detail || undefined
   });
 
-  const result = await sendBrevoEmail(env, to, template.subject, html, templateName);
-  return jsonResponse({ success: true, template: templateName, messageId: result.messageId });
+  const brevoTemplateId = templateName === "loyalty_welcome"
+    ? LOYALTY_WELCOME_BREVO_TEMPLATE_ID
+    : null;
+  const result = await sendBrevoEmail(env, to, template.subject, html, templateName, brevoTemplateId);
+  return jsonResponse({
+    success: true,
+    template: templateName,
+    brevoTemplateId,
+    messageId: result.messageId
+  });
 }
 
 export default {
