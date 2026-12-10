@@ -1620,3 +1620,20 @@ Pull request: [PR #64 — Add project workspaces and data analysis to TechNova A
 - No Supabase schema/settings/data, Cloudflare configuration, Worker, secrets, or Production deployment changes.
 - QA required on the Cloudflare Preview: verify footer desktop/mobile layout; test both iframe placements; submit a test subscription; confirm double opt-in email and validation; verify the intended Brevo list; check iframe clipping and scrolling.
 - No merge or Production deployment performed.
+
+
+## 55. TechNova Loyalty programme
+
+**Status:** Initial Supabase schema and JWT-protected Edge Function are installed. Website work is in PR review. Confirmation email delivery requires the email endpoint and the new Worker template to be completed and deployed.
+
+- Joining bonus: 100 points, once per account.
+- Verified eligible purchases: 1 point per £1, pending a trusted order integration.
+- Referral: 200 points to the referring member when a new email-confirmed member joins with their code.
+- Birthday: 100 points annually when a birthday is supplied.
+- Initial tiers: Bronze (0–999), Silver (1,000–2,499), Gold (2,500+).
+- New tables: `loyalty_memberships`, `loyalty_transactions`, `loyalty_rewards`, `loyalty_redemptions`; RLS allows members to read their own records and active rewards only. Browser roles cannot write points or balances.
+- Service-role-only RPC records idempotent point transactions; JWT-protected `technova-loyalty` Edge Function handles membership, referral validation, birthday award and summary.
+- Website adds `pages/loyalty.html`, `js/loyalty.js`, account and shared-footer links, responsive styles and sitemap entry.
+- Rewards are not redeemable until real reward terms and fulfilment are defined. Purchase points remain inactive until verified checkout integration exists.
+- Brevo confirmation email template addition is pending Worker source/deployment and an authenticated Pages email endpoint. Do not claim email delivery is live until tested.
+- QA required: duplicate enrolment, invalid/self referral, confirmed referral award, annual birthday award, member-only RLS, responsive preview and Brevo delivery.
