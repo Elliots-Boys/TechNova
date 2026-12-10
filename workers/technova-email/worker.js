@@ -260,6 +260,11 @@ const SERVICE_TEMPLATES = {
     title: "Welcome to TechNova",
     message: "Your TechNova account is ready. We're glad you're here."
   },
+  loyalty_welcome: {
+    subject: "Welcome to TechNova Loyalty",
+    title: "You're in! Welcome to TechNova Loyalty",
+    message: "Your loyalty membership is active. You've received 100 joining points. Sign in to TechNova to see your points, referral code and membership progress."
+  },
   password_changed: {
     subject: "Your TechNova password was changed",
     title: "Password changed",
